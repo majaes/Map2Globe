@@ -22,6 +22,8 @@ FR = {
     "Oceans": "Océans",
     "S2 Cloudless 2018": "S2 sans nuages 2018",
     "Graticules": "Graticules",
+    "Interval of the graticules, in degrees: 2, 5, 10, 20 or 30":
+        "Intervalle des graticules, en degrés : 2, 5, 10, 20 ou 30",
     "Sentinel-2 cloudless": "Sentinel-2 sans nuages",
     # --- UI: centrage ---
     "Coordinates": "Coordonnées",
@@ -42,8 +44,6 @@ FR = {
     "The map already shows a globe: use \"Apply changes\" to update it":
         "La carte montre déjà un globe : utilisez « Appliquer les modifications » pour le mettre à jour",
     "Build the globe from the settings above": "Construire le globe avec les réglages ci-dessus",
-    "Natural Earth countries, bundled with the plugin (works offline)":
-        "Pays Natural Earth, fournis avec le plugin (fonctionne hors ligne)",
     "Needs an Internet connection. Non-commercial use only (CC BY-NC-SA 4.0)":
         "Nécessite une connexion Internet. Usage non commercial uniquement (CC BY-NC-SA 4.0)",
     "Optional visualizations": "Visualisations facultatives",

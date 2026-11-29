@@ -128,7 +128,7 @@ if args.auto:
                 QTimer.singleShot(1500 * (i + 1), lambda name=name: _apply(name))
         if args.regrat:
             def _regrat(step):
-                dock.comboBoxGraticules.setCurrentText(step + "°")
+                dock.sliderGraticules.setValue(dock.GRATICULE_STEPS.index(int(step)))
                 dock.pushButtonApplyVisualizations.click()
             for i, step in enumerate(args.regrat):
                 QTimer.singleShot(2500 + 2000 * i, lambda step=step: _regrat(step))

@@ -35,7 +35,7 @@ from ..core.utils.utils import (transform_to_wgs84, get_map_center_coordinates,
                                 load_name_centers, local_data_copy)
 from ..definitions.language import current_language, set_language
 from ..definitions.projections import Projections
-from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NUMBER_OF_RESULTS, DEFAULT_USE_NE_COUNTRIES,
+from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NUMBER_OF_RESULTS,
                                     DEFAULT_USE_NE_GRATICULES, DEFAULT_USE_S2_CLOUDLESS, DEFAULT_ORIGIN,
                                     DEFAULT_BACKGROUND_COLOR, DEFAULT_HALO_COLOR, DEFAULT_HALO_FILL_COLOR,
                                     DEFAULT_COUNTRIES_COLOR,
@@ -99,7 +99,6 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
         # Set default values
         self.spinBoxMaxResults.setValue(get_setting("maxNumberOfResults", DEFAULT_MAX_NUMBER_OF_RESULTS, int))
-        self.checkBoxCountries.setChecked(get_setting("useNE-countries", DEFAULT_USE_NE_COUNTRIES, bool))
         self.checkBoxGraticules.setChecked(get_setting("useNE-graticules", DEFAULT_USE_NE_GRATICULES, bool))
         self.checkBoxS2cloudless.setChecked(get_setting("useS2cloudless", DEFAULT_USE_S2_CLOUDLESS, bool))
 
@@ -178,6 +177,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         self.update_placeholders()
         self.update_tooltips()
         self.update_updates_texts()
+        self.update_graticules_label()
         self.populate_comboBoxProjections()
         self.update_attributions()
         self.update_buttons_state()
@@ -191,8 +191,9 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             label.setWordWrap(True)
         # Hint under the coordinates field: small and discreet
         self.label_2.setStyleSheet("color: gray; font-size: 90%;")
-        for combo in (self.comboBoxProjections, self.comboBoxCountries,
-                      self.comboBoxGraticules):
+        self.sliderGraticules.valueChanged.connect(self.update_graticules_label)
+        self.update_graticules_label()
+        for combo in (self.comboBoxProjections,):
             combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             combo.setMinimumContentsLength(8)
 
@@ -206,7 +207,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
         # Radio buttons share one column width, fields take the rest
         self.gridLayoutCentering.setColumnStretch(1, 1)
-        self.gridLayoutSources.setColumnStretch(2, 1)
+        self.gridLayoutSources.setColumnStretch(1, 1)
         self.comboBoxNames.setMinimumContentsLength(10)
         self.lineEditLonLat.setPlaceholderText("0.5, 42.5")
 
@@ -348,18 +349,21 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def update_source_widgets(self):
         """The resolution and colour of a layer only matter while that layer is ticked."""
-        countries = self.checkBoxCountries.isChecked()
         graticules = self.checkBoxGraticules.isChecked()
-        self.comboBoxCountries.setEnabled(countries)
-        self.mColorButtonCountries.setEnabled(countries)
-        self.label_7.setEnabled(countries)
-        self.comboBoxGraticules.setEnabled(graticules)
+        self.sliderGraticules.setEnabled(graticules)
+        self.labelGraticulesValue.setEnabled(graticules)
         self.mColorButtonGraticules.setEnabled(graticules)
         self.label_12.setEnabled(graticules)
 
-    def on_checkBoxCountries_stateChanged(self):
-        set_setting("useNE-countries", self.checkBoxCountries.isChecked())
-        self.update_source_widgets()
+    GRATICULE_STEPS = (2, 5, 10, 20, 30)
+    COUNTRIES_RESOLUTION = "50m"
+
+    def graticules_step(self):
+        """The interval chosen with the slider, in degrees (a string, as the layers' names and files use it)."""
+        return str(self.GRATICULE_STEPS[self.sliderGraticules.value()])
+
+    def update_graticules_label(self, *args):
+        self.labelGraticulesValue.setText(u"{}°".format(self.graticules_step()))
 
     def on_checkBoxGraticules_stateChanged(self):
         set_setting("useNE-graticules", self.checkBoxGraticules.isChecked())
@@ -540,11 +544,11 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             self.listWidgetGeocodingResults.setCurrentRow(0)
 
     def load_data_to_globe(self):
-        self.globe.load_data(self.checkBoxS2cloudless.isChecked(), self.checkBoxCountries.isChecked(),
+        # The countries are always part of the globe, at 50m
+        self.globe.load_data(self.checkBoxS2cloudless.isChecked(), True,
                              self.checkBoxGraticules.isChecked(), self.mColorButtonCountries.color(),
                              self.mColorButtonGraticules.color(),
-                             self.comboBoxCountries.currentText().strip(),
-                             self.comboBoxGraticules.currentText().rstrip("°").strip())
+                             self.COUNTRIES_RESOLUTION, self.graticules_step())
 
     def get_geocoded_coordinates(self):
         coordinates = None

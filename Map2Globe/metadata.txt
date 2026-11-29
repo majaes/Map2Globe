@@ -28,7 +28,8 @@ changelog=1.0.0 - First release of Map2Globe, made for location and situation ma
     - Named globe projection, French / English interface with a toggle
     - Flat map: halo and oceans adapted to cover the whole world
     - "Apply changes" also works on the flat map
-    - One graticule layer per interval, created only if the project does not have it yet
+    - One graticule layer per interval, created only if the project does not have it yet; interval chosen with a slider
+    - Countries always shown at 50m (option removed)
     - Works on QGIS 3.44 LTR (Qt 5) and QGIS 4.x (Qt 6)
     - Tested on QGIS 3.44.15 (Qt 5.15) and QGIS 4.0.1 (Qt 6.8), Python 3.12, Windows 11
 
