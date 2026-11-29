@@ -54,6 +54,15 @@ the translator, remembers the choice made with the FR / EN toggle and renames th
 To add a language, add its dictionary to `TRANSLATIONS`, its code to `LANGUAGES` and a button in
 `setup_language_buttons()` of the panel.
 
+## Country centres
+
+The panel reads the centres of the countries from `Map2Globe/resources/data/country_centers_50m.json`. Make it again
+whenever `ne_50m_admin_0_countries.geojson` changes (a test fails if the two differ):
+
+```powershell
+& "C:\Program Files\QGIS 4.0.1\bin\python-qgis.bat" dev\build_country_centers.py
+```
+
 ## Building the release zip
 
 Always build the zip with the script, never by hand: it zips every tracked file of the plugin (a new module cannot be
@@ -63,7 +72,7 @@ forgotten) and then imports the plugin from the extracted zip as QGIS does.
 & "C:\Program Files\QGIS 4.0.1\bin\python-qgis.bat" dev\build_zip.py
 ```
 
-The result is `releases/Map2Globe-<version>.zip`. The version is the one of `Map2Globe/metadata.txt`.
+The script keeps of the bundled `qgis_plugin_tools` library only the modules the plugin imports. The result is `releases/Map2Globe-<version>.zip`. The version is the one of `Map2Globe/metadata.txt`.
 
 ## Publishing on the QGIS plugin repository
 

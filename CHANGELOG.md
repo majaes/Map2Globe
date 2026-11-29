@@ -14,6 +14,16 @@ Fixes after a full audit of the code.
 * **Data files next to a saved project**: in a saved project the layers' files are kept in a `Map2Globe_data` folder
   beside it, so the project can be moved or shared with that folder. An unsaved project still uses the QGIS profile.
 * Leftover data files of earlier builds (older than 14 days and used by no layer) are removed.
+* **Faster panel**: the centres of the countries are read from a precomputed file (a few milliseconds) instead of being
+  computed at each opening (more than a second).
+* **Geocoder**: a 15 second timeout, unusable results are skipped instead of raising an error, and the typed address is
+  no longer written to the QGIS message log.
+* A custom CRS of your own (another projection, without a code) is no longer mistaken for the globe's projection.
+* The halo and oceans disc is centred exactly on the origin of its projection.
+* **Lighter zip**: 36 files instead of 60 (the unused parts of the bundled library, development files and tools are no
+  longer shipped).
+* Continuous integration now runs the tests on QGIS 3.44 LTR and on the latest QGIS.
+* 35 new tests (panel, buttons, Apply on the flat map, slider, geocoder, data files, unload): 99 in all.
 * Clean-up: unused imports and constants removed, a parameter name fixed.
 
 ## 2.1.0 - 2026-11-29

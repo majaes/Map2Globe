@@ -7,7 +7,6 @@ from qgis.core import QgsFeature, QgsGeometry, QgsProject, QgsVectorLayer
 
 from ..core.globe import Globe
 from ..core.utils.utils import crs_from_proj, data_dir, persist_layer
-from ..definitions.projections import Projections
 from ..definitions.translations import TRANSLATIONS, DictTranslator
 from ..qgis_plugin_tools.tools.i18n import tr
 

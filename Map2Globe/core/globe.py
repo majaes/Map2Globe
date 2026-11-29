@@ -22,6 +22,7 @@
 
 import logging
 import os
+import re
 
 from qgis.PyQt.QtCore import QTimer
 from qgis.core import (QgsApplication, QgsProject, QgsCoordinateReferenceSystem, Qgis, QgsRasterLayer, QgsVectorLayer,
@@ -366,8 +367,10 @@ class Globe:
         """The whole world as a polygon in WGS84, with a vertex every 2 degrees so that it follows the curves of
         the projection the flat map may use. Mercator-like projections can't show the poles."""
         max_lat = 90 if self.qgis_instance.crs().isGeographic() else 85
-        coords = ([(x, -max_lat) for x in range(-180, 181, 2)] + [(180, y) for y in range(-max_lat, max_lat + 1, 2)]
-                  + [(x, max_lat) for x in range(180, -181, -2)] + [(-180, y) for y in range(max_lat, -max_lat - 1, -2)])
+        coords = ([(x, -max_lat) for x in range(-180, 181, 2)]
+                  + [(180, y) for y in range(-max_lat, max_lat + 1, 2)]
+                  + [(x, max_lat) for x in range(180, -181, -2)]
+                  + [(-180, y) for y in range(max_lat, -max_lat - 1, -2)])
         return QgsGeometry.fromPolygonXY([[QgsPointXY(x, y) for x, y in coords]])
 
     def _flat_world_layer(self, msgid, file_stem):
@@ -530,9 +533,29 @@ class Globe:
         return crs
 
     @staticmethod
+    def _globe_proj_names():
+        """PROJ names of the projections the plugin builds ("ortho", "hammer"...)."""
+        names = set()
+        for projection in Projections:
+            match = re.search(r"\+proj=(\w+)", projection.value.proj_str_raw)
+            if match:
+                names.add(match.group(1))
+        return names
+
+    @staticmethod
     def is_globe_crs(crs):
-        """True for the globe's projection (named, or an unnamed custom CRS created by an older version)."""
-        return crs.isValid() and (crs.description().startswith(Globe.GLOBE_CRS_NAME_PREFIX) or crs.authid() == "")
+        """True for the globe's projection: the named one, or an unnamed custom CRS made by an older version.
+
+        A custom CRS of the user's own (another projection, without a code) is not mistaken for the globe.
+        """
+        if not crs.isValid():
+            return False
+        if crs.description().startswith(Globe.GLOBE_CRS_NAME_PREFIX):
+            return True
+        if crs.authid() != "":
+            return False
+        match = re.search(r"\+proj=(\w+)", crs.toProj())
+        return bool(match) and match.group(1) in Globe._globe_proj_names()
 
     def zoom_to_globe(self):
         """Fit the canvas to the whole globe.

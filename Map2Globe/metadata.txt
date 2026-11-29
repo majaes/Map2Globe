@@ -21,7 +21,7 @@ homepage=https://github.com/majaes/Map2Globe
 # Recommended items:
 
 hasProcessingProvider=no
-changelog=2.1.1 - Fixes after a code audit: clean unload of the plugin, wrong coordinates refused, data files kept next to a saved project
+changelog=2.1.1 - Fixes after a code audit: clean unload of the plugin, wrong coordinates refused, data files kept next to a saved project, faster panel, sturdier geocoder, lighter zip
     2.1.0 - New "Support Map2Globe" button (inactive for now, the donation page will be linked later)
     2.0.0 - Works on QGIS 3.44 LTR (Qt 5) and QGIS 4.x (Qt 6)
     - Redesigned panel: English by default, graticules interval slider, countries always at 50m, optional update check

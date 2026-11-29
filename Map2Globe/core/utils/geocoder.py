@@ -26,7 +26,6 @@ import time
 
 from qgis.PyQt.QtCore import QTimer, QUrl, QUrlQuery
 from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply, QNetworkAccessManager
-from qgis.core import Qgis, QgsMessageLog
 
 from ...definitions.settings import NOMINATIM_URL, MAX_NAME_PARTS
 from ...qgis_plugin_tools.tools.i18n import tr
@@ -47,6 +46,9 @@ USER_AGENT = "Map2Globe-QGIS-plugin (+https://github.com/majaes/Map2Globe)"
 # Nominatim's usage policy allows at most one request per second
 MIN_REQUEST_INTERVAL_MS = 1000
 
+# A search that gets no answer in this time is given up (the panel is never left waiting)
+REQUEST_TIMEOUT_MS = 15000
+
 
 class Geocoder:
     """Nominatim geocoder.
@@ -58,6 +60,7 @@ class Geocoder:
     # noinspection PyUnresolvedReferences
     def __init__(self, callback, error_callback=None):
         self.network_access_manager = QNetworkAccessManager()
+        self.network_access_manager.setTransferTimeout(REQUEST_TIMEOUT_MS)
         self.network_access_manager.finished.connect(self.on_search_response)
         self.callback = callback
         self.error_callback = error_callback
@@ -92,15 +95,18 @@ class Geocoder:
         self._pending = (query, max_results)
         self._send_pending()
 
-    def _send_pending(self):
+    def _timer_fired(self):
         self._timer_scheduled = False
+        self._send_pending()
+
+    def _send_pending(self):
         if self._pending is None:
             return
         wait_ms = self.delay_before_next_request(time.monotonic())
         if wait_ms > 0:
-            if not self._timer_scheduled:
+            if not self._timer_scheduled:  # one timer is enough: the latest search replaces the waiting one
                 self._timer_scheduled = True
-                QTimer.singleShot(wait_ms, self._send_pending)
+                QTimer.singleShot(wait_ms, self._timer_fired)
             return
         query, max_results = self._pending
         self._pending = None
@@ -109,7 +115,7 @@ class Geocoder:
 
     def _do_request(self, query, max_results):
         url = self.build_url(query.strip(), max_results)
-        QgsMessageLog.logMessage(url.toString(), "Map2Globe", Qgis.Info)
+        LOGGER.debug("Geocoding request sent")  # the text typed by the user is not written to any log
         geocoding_request = QNetworkRequest(url)
         # https://www.riverbankcomputing.com/pipermail/pyqt/2016-May/037514.html
         geocoding_request.setRawHeader(b"User-Agent", USER_AGENT.encode("utf-8"))
@@ -141,9 +147,13 @@ class Geocoder:
     def parse_features(features):
         result_dict = {}
         for f in features:
-            name_parts = f['properties']['display_name'].split(",")
-            name = "{} ({})".format(",".join(
-                name_parts[0:min(MAX_NAME_PARTS, len(name_parts) - 1)]),
-                name_parts[-1].strip()) if len(name_parts) > 1 else name_parts[0]
-            result_dict[name] = f['geometry']['coordinates']
+            try:
+                name_parts = f['properties']['display_name'].split(",")
+                name = "{} ({})".format(",".join(
+                    name_parts[0:min(MAX_NAME_PARTS, len(name_parts) - 1)]),
+                    name_parts[-1].strip()) if len(name_parts) > 1 else name_parts[0]
+                coordinates = [float(f['geometry']['coordinates'][0]), float(f['geometry']['coordinates'][1])]
+            except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+                continue  # a result the plugin can't use is skipped, the others are kept
+            result_dict[name] = coordinates
         return result_dict

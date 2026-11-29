@@ -8,14 +8,18 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis_image: [ltr, latest]  # QGIS 3.44 LTR (Qt 5) and the latest QGIS (Qt 6)
     steps:
       - uses: actions/checkout@v4
 
-      - name: Pull QGIS
-        run: docker pull qgis/qgis:latest
+      - name: Pull QGIS ${{ matrix.qgis_image }}
+        run: docker pull qgis/qgis:${{ matrix.qgis_image }}
 
       - name: Run the tests in the QGIS image
         run: >
-          docker run --rm --volume "$PWD":/app -w /app -e QGIS_PLUGIN_IN_CI=1 qgis/qgis:latest sh -c
+          docker run --rm --volume "$PWD":/app -w /app -e QGIS_PLUGIN_IN_CI=1 qgis/qgis:${{ matrix.qgis_image }} sh -c
           "pip3 install --break-system-packages -qr requirements-dev.txt &&
           xvfb-run -s '+extension GLX -screen 0 1024x768x24' pytest -v Map2Globe/test"

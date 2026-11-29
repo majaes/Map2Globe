@@ -5,12 +5,11 @@ import time
 
 import pytest
 from qgis.PyQt.QtCore import QObject
-from qgis.core import QgsProject, QgsSettings, QgsVectorLayer
+from qgis.core import QgsProject, QgsVectorLayer
 
 from ..core import halo as halo_module
 from ..core.globe import Globe
 from ..core.halo import Halo
-from ..core.utils import utils
 from ..core.utils.utils import data_dir, parse_lon_lat, persist_layer, remove_stale_files
 from ..definitions.projections import Projections
 
@@ -103,18 +102,6 @@ def test_stale_data_files_are_removed_but_not_the_used_or_recent_ones(qgis_new_p
 
 
 # ---- plugin panel: wrong centre, unload ----
-
-@pytest.fixture
-def dock(qgis_iface, qgis_canvas, qgis_new_project):
-    from ..ui.map2globe_dockwidget import Map2GlobeDockWidget
-    from .conftest import ensure_user_crs_database
-    ensure_user_crs_database()
-    qgis_iface.mapCanvas = lambda: qgis_canvas
-    widget = Map2GlobeDockWidget(qgis_iface)
-    yield widget
-    widget.cleanup()
-    widget.deleteLater()
-
 
 @pytest.mark.parametrize("text", ["12", "nan, 4", "500, 4", "abc"])
 def test_wrong_coordinates_build_nothing(dock, text):

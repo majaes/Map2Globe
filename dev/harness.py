@@ -34,7 +34,7 @@ os.environ["QGIS_CUSTOM_CONFIG_PATH"] = tempfile.mkdtemp(prefix="map2globe_harne
 
 from qgis.core import QgsApplication, QgsCoordinateReferenceSystem, QgsLayerTreeModel, QgsProject
 from qgis.gui import QgsLayerTreeView, QgsMapCanvas, QgsLayerTreeMapCanvasBridge, QgsMessageBar
-from qgis.PyQt.QtCore import Qt, QTimer, QCoreApplication
+from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import QDockWidget, QMainWindow
 
 app = QgsApplication([], True)
@@ -43,7 +43,6 @@ app.initQgis()
 # Processing is needed to build the graticules (it is available inside real QGIS).
 qgis_plugins = os.path.join(QgsApplication.pkgDataPath(), "python", "plugins")
 sys.path.append(qgis_plugins)
-import processing  # noqa: E402
 from processing.core.Processing import Processing  # noqa: E402
 from qgis.analysis import QgsNativeAlgorithms  # noqa: E402
 

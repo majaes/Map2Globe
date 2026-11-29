@@ -20,6 +20,7 @@
 #  You should have received a copy of the GNU General Public License
 #  along with Map2Globe.  If not, see <https://www.gnu.org/licenses/>.
 
+import json
 import math
 import os
 import re
@@ -28,8 +29,8 @@ import tempfile
 import time
 import uuid
 
-from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry, QgsProject, QgsRectangle,
-                       QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
+from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry,
+                       QgsProject, QgsRectangle, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from ...definitions.settings import WGS84
 from ...qgis_plugin_tools.tools.i18n import tr
@@ -229,6 +230,27 @@ def get_geometries_center(geometries, crs, project, decimals=4):
 
     center = rect.center()
     return {'lon': round(center.x(), decimals), 'lat': round(max(-90.0, min(90.0, center.y())), decimals)}
+
+
+COUNTRY_CENTERS_FILE = "country_centers_50m.json"
+
+
+def load_country_centers(geojson_path, json_path=None):
+    """{name: {'lon':.., 'lat':..}} of the bundled countries.
+
+    They are read from a precomputed file (made by dev/build_country_centers.py), which takes a few milliseconds,
+    instead of being computed from the geometries at every start (more than a second). If the file is missing, or was
+    made for another version of the countries file, they are computed.
+    """
+    json_path = json_path or os.path.join(os.path.dirname(geojson_path), COUNTRY_CENTERS_FILE)
+    try:
+        with open(json_path, encoding="utf-8") as f:
+            data = json.load(f)
+        if data.get("source_size") == os.path.getsize(geojson_path) and data.get("centers"):
+            return data["centers"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return load_name_centers(geojson_path, 'NAME')
 
 
 def load_name_centers(path, field='NAME'):

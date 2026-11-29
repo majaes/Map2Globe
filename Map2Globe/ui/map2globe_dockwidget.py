@@ -32,7 +32,7 @@ from ..core.globe import Globe
 from ..core.utils.geocoder import Geocoder
 from ..core.utils import updates
 from ..core.utils.utils import (transform_to_wgs84, get_map_center_coordinates,
-                                load_name_centers, local_data_copy, parse_lon_lat)
+                                load_country_centers, parse_lon_lat)
 from ..definitions.language import current_language, set_language
 from ..definitions.projections import Projections
 from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NUMBER_OF_RESULTS,
@@ -301,8 +301,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def setup_name_search(self):
         """Searchable list of the NAME values of the bundled Natural Earth countries."""
-        path = local_data_copy(os.path.join(LOCAL_DATA_DIR, 'ne_50m_admin_0_countries.geojson'))
-        self.name_centers = load_name_centers(path, 'NAME')
+        self.name_centers = load_country_centers(os.path.join(LOCAL_DATA_DIR, 'ne_50m_admin_0_countries.geojson'))
         self.name_centers_lower = {name.lower(): center for name, center in self.name_centers.items()}
         names = sorted(self.name_centers)
         self.comboBoxNames.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
@@ -624,7 +623,6 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         return coordinates
 
     def projection_changed(self, projection_id: str):
-        # TODO: check if this causes problems in newer QGIS versions
         projection = Projections.proj_from_id(projection_id)
         # Centering is disabled due to rendering artifacts
         self.centeringGroupBox.setEnabled(projection == Projections.AZIMUTHAL_ORTHOGRAPHIC)

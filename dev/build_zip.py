@@ -10,6 +10,7 @@ new module can never be forgotten (it once was: "No module named Map2Globe.defin
 After building, the zip is extracted to a temporary folder and the plugin's main module is imported from there
 in a fresh interpreter, the way QGIS does it.
 """
+import ast
 import os
 import re
 import shutil
@@ -20,7 +21,9 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN_DIR = "Map2Globe"
-EXCLUDED = re.compile(r"(^|/)(test|\.github)(/|$)|(^|/)\.[^/]*$|^Map2Globe/logs/\.gitignore$")
+# Not shipped: tests, git files, hidden files, development leftovers
+EXCLUDED = re.compile(r"(^|/)(test|\.github)(/|$)|(^|/)\.[^/]*$|^Map2Globe/logs/\.gitignore$|^Map2Globe/pylintrc$")
+LIBRARY = "Map2Globe/qgis_plugin_tools/"
 
 
 def version():
@@ -47,7 +50,52 @@ def tracked_files():
             for f in files:
                 if not f.endswith((".pyc", ".log")):
                     names.append(os.path.relpath(os.path.join(folder, f), ROOT).replace(os.sep, "/"))
-    return [p for p in names if not EXCLUDED.search(p)]
+    names = [p for p in names if not EXCLUDED.search(p)]
+    return slim_library(names)
+
+
+def _imports_of(path, known):
+    """The files of `known` that the python file `path` imports (relative imports, at any depth in the file)."""
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    found = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.level:
+            continue
+        base = os.path.dirname(path)
+        for _ in range(node.level - 1):
+            base = os.path.dirname(base)
+        parts = node.module.split(".") if node.module else []
+        targets = [parts] + [parts + [alias.name] for alias in node.names]
+        for target in targets:
+            stem = "/".join([base] + target) if target else base
+            for candidate in (stem + ".py", stem + "/__init__.py"):
+                if candidate in known:
+                    found.add(candidate)
+    return found
+
+
+def slim_library(names):
+    """Keep of the vendored qgis_plugin_tools library only the modules the plugin imports (directly or through each
+    other), plus the package files they need and its licence: the rest (tests, docs, widgets, build tools...) is dead
+    weight in the zip."""
+    known = set(names)
+    library = {p for p in names if p.startswith(LIBRARY)}
+    needed, queue = set(), [p for p in names if p.endswith(".py") and p not in library]
+    while queue:
+        for target in _imports_of(queue.pop(), known):
+            if target in library and target not in needed:
+                needed.add(target)
+                queue.append(target)
+    for path in list(needed):  # a module needs the __init__.py of its packages
+        folder = os.path.dirname(path)
+        while folder.startswith(LIBRARY.rstrip("/")):
+            init = folder + "/__init__.py"
+            if init in known:
+                needed.add(init)
+            folder = os.path.dirname(folder)
+    needed |= {p for p in library if p.endswith("/LICENSE") or p == LIBRARY + "__init__.py"}
+    return [p for p in names if p not in library or p in needed]
 
 
 def build(path):

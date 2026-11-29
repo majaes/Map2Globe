@@ -57,3 +57,17 @@ def globe(qgis_new_project, qgis_iface) -> Globe:
     globe = Globe(qgis_iface)
     globe.set_projection(Projections.AZIMUTHAL_ORTHOGRAPHIC)
     return globe
+
+
+@pytest.fixture
+def dock(qgis_iface, qgis_canvas, qgis_new_project):
+    """The plugin's panel, on the test canvas (graticules and Sentinel-2 off: no processing, no network)."""
+    from ..ui.map2globe_dockwidget import Map2GlobeDockWidget
+    ensure_user_crs_database()
+    qgis_iface.mapCanvas = lambda: qgis_canvas
+    widget = Map2GlobeDockWidget(qgis_iface)
+    widget.checkBoxGraticules.setChecked(False)
+    widget.checkBoxS2cloudless.setChecked(False)
+    yield widget
+    widget.cleanup()
+    widget.deleteLater()
