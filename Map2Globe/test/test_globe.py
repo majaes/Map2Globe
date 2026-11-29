@@ -66,7 +66,7 @@ def test_loading_graticules(globe, qgis_iface, qgis_canvas):
     assert "Graticules" in names
 
 
-def test_graticules_one_layer_per_interval(globe, qgis_processing):
+def test_graticules_one_layer_per_interval_all_kept_active(globe, qgis_processing):
     blue = QColor(Qt.GlobalColor.blue)
     root = QgsProject.instance().layerTreeRoot()
 
@@ -79,12 +79,16 @@ def test_graticules_one_layer_per_interval(globe, qgis_processing):
     globe.load_data(False, False, True, blue, QColor(Qt.GlobalColor.red), '50m', '10')
     assert len(Globe.graticule_layers()) == 1 and Globe.graticule_layers()[0].id() == first  # nothing new
     globe.load_data(False, False, True, blue, blue, '50m', '5')
-    assert state() == {"Graticules 10\u00b0": False, "Graticules 5\u00b0": True}  # new layer, the other hidden
+    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": True}  # new layer, the old one stays active
     globe.load_data(False, False, True, blue, blue, '50m', '10')
-    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": False}  # back: reused, no third layer
-    # a rebuild of the group visibility keeps the hidden interval hidden
+    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": True}  # back: reused, no third layer
+    # a layer the user switched off stays off when the group is shown again, and comes back when asked for
+    root.findLayer(Globe.graticule_layers()[0].id()).setItemVisibilityChecked(False)
+    off = [l.name() for l in Globe.graticule_layers() if not root.findLayer(l.id()).itemVisibilityChecked()]
     globe.set_group_visibility(True)
-    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": False}
+    assert [n for n, shown in state().items() if not shown] == off
+    globe.load_data(False, False, True, blue, blue, '50m', off[0].split()[1].rstrip("\u00b0"))
+    assert all(state().values())
 
     # the layers sit in a "Graticules" sub-folder of the Globe group, below the Countries layer
     folder = Globe.find_graticule_group()

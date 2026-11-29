@@ -7,7 +7,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Made for location and situation maps: switch your QGIS map to a globe (azimuthal orthographic projection) and back to a flat map with one click.
-version=1.0.0
+version=2.0.0
 author=ANABA MANGA
 email=majaesabana@gmail.com
 
@@ -21,18 +21,17 @@ homepage=https://github.com/majaes/Map2Globe
 # Recommended items:
 
 hasProcessingProvider=no
-changelog=1.0.0 - First release of Map2Globe, made for location and situation maps
+changelog=2.0.0 - Works on QGIS 3.44 LTR (Qt 5) and QGIS 4.x (Qt 6)
+    - Redesigned panel: English by default, graticules interval slider, countries always at 50m, optional update check
+    - "Apply changes" also works on the flat map
+    - Flat map: halo and oceans adapted to cover the whole world
+    - One graticule layer per interval, created only if the project does not have it yet, all kept active, in a Graticules sub-folder below the Countries layer
+    - New logo, authorship credits, fixes of the halo and oceans after a change of centre
+    1.0.0 - First release of Map2Globe, made for location and situation maps
     - Switch the map to a globe and back to a flat map, keeping the plugin's layers
     - Countries, graticules, oceans, halo and optional Sentinel-2 cloudless imagery
     - Center on the current view, a country, a layer, coordinates or an address (1 request per second)
     - Named globe projection, French / English interface with a toggle
-    - Flat map: halo and oceans adapted to cover the whole world
-    - "Apply changes" also works on the flat map
-    - One graticule layer per interval, created only if the project does not have it yet; interval chosen with a slider
-    - Countries always shown at 50m (option removed)
-    - Graticule layers gathered in a Graticules sub-folder, always below the Countries layer
-    - Works on QGIS 3.44 LTR (Qt 5) and QGIS 4.x (Qt 6)
-    - Tested on QGIS 3.44.15 (Qt 5.15) and QGIS 4.0.1 (Qt 6.8), Python 3.12, Windows 11
 
 # Tags are comma separated with spaces allowed
 tags=globe, location map, situation map, locator map, projection, orthographic, world, countries, geocoding, natural earth

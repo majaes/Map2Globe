@@ -3,7 +3,7 @@ Map2Globe
 
 **Location and situation maps made easy: switch your QGIS map to a globe and back to a flat map with one click.**
 
-![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-1.0.0-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
+![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-2.0.0-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
 
 *A plugin created, designed and maintained by [ANABA MANGA](https://anbmng.com).*
 
@@ -23,7 +23,7 @@ un clic. L'interface est en français et en anglais (bouton FR / EN).*
   **Sentinel-2 cloudless** imagery.
 * **Centre the globe** on the current view, a country (searchable list), a layer, coordinates or an address.
 * Colours and styles can be changed, then applied with **Apply changes**, on the globe **and on the flat map**.
-* **One graticule layer per interval** (2, 5, 10, 20 or 30 degrees): changing the interval and clicking *Apply changes* creates the layer only if the project does not have it yet, and hides the other intervals. The graticule layers sit in a *Graticules* sub-folder of the *Globe* group, always below the countries layer.
+* **One graticule layer per interval** (2, 5, 10, 20 or 30 degrees): changing the interval and clicking *Apply changes* creates the layer only if the project does not have it yet, and the layers of the other intervals stay active. The graticule layers sit in a *Graticules* sub-folder of the *Globe* group, always below the countries layer.
 * The globe's projection is named *Map2Globe - Azimuthal Orthographic* instead of "unknown CRS".
 * **French and English** interface (FR / EN toggle at the top of the panel; English by default). The generated layers follow the language.
 
@@ -70,7 +70,7 @@ covers the globe, the language switch, the geocoder and the plugin metadata.
 
 * **From QGIS**: Plugins > Manage and Install Plugins, search for *Map2Globe* (once published in the official plugin
   repository).
-* **From a ZIP**: download `Map2Globe-1.0.0.zip` from the [releases](releases) folder, then Plugins > Manage and Install
+* **From a ZIP**: download `Map2Globe-2.0.0.zip` from the [releases](releases) folder, then Plugins > Manage and Install
   Plugins > Install from ZIP.
 
 ## Usage

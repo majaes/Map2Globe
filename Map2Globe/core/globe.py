@@ -145,7 +145,7 @@ class Globe:
         self.projection = projection
 
     def set_group_visibility(self, is_visible):
-        # Only one graticule interval is shown: the others stay hidden whatever the rest of the group does
+        # A graticule layer the user switched off stays off when the rest of the group is shown again
         root = self.qgis_instance.layerTreeRoot()
         states = {}
         for layer in Globe.graticule_layers():
@@ -193,8 +193,8 @@ class Globe:
     def show_graticules(self, spacing, color):
         """Show the graticules of an interval: reuse the layer if the project already has one, create it otherwise.
 
-        Every other graticule layer is hidden (not deleted), so that changing the interval back and forth never
-        piles up identical layers.
+        The layers of the other intervals are left as they are (still shown): the intervals add up, and changing
+        the interval back and forth never piles up identical layers.
         """
         step = str(spacing)
         existing = [layer for layer in Globe.graticule_layers() if layer.customProperty(Graticules.STEP_KEY) == step]
@@ -213,11 +213,9 @@ class Globe:
         # Every graticule layer (also the ones of older versions, which sat in the Globe group) goes in the folder
         for graticule in Globe.graticule_layers() + ([layer] if layer not in Globe.graticule_layers() else []):
             self._move_layer_to_folder(graticule, folder)
-        root = self.qgis_instance.layerTreeRoot()
-        for other in Globe.graticule_layers():
-            node = root.findLayer(other.id())
-            if node is not None:
-                node.setItemVisibilityChecked(other.id() == layer.id())
+        node = self.qgis_instance.layerTreeRoot().findLayer(layer.id())
+        if node is not None:
+            node.setItemVisibilityChecked(True)
         folder.setItemVisibilityChecked(True)
 
     @staticmethod
