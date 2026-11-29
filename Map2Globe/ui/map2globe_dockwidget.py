@@ -268,10 +268,11 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             if updates.register_repository():
                 self.iface.messageBar().pushMessage(
                     plugin_name(), tr(u"The anbmng.com repository was added: QGIS will report new versions "
-                                      u"(reopen the plugin manager to see it)"), level=Qgis.Info, duration=8)
+                                      u"(reopen the plugin manager to see it)"),
+                    level=Qgis.MessageLevel.Info, duration=8)
         elif updates.unregister_repository():
             self.iface.messageBar().pushMessage(
-                plugin_name(), tr(u"The anbmng.com repository was removed"), level=Qgis.Info, duration=5)
+                plugin_name(), tr(u"The anbmng.com repository was removed"), level=Qgis.MessageLevel.Info, duration=5)
 
     def update_placeholders(self):
         self.lineEditGeocoding.setPlaceholderText(tr(u"Address or place name"))
@@ -427,7 +428,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
                     plugin_name(), tr(u"The previous projection ({}) only suits a small area: the world map is shown "
                                       u"in WGS 84. Choose another projection in the project settings to change it.",
                                       replaced.authid() or replaced.description()),
-                    level=Qgis.Info, duration=10)
+                    level=Qgis.MessageLevel.Info, duration=10)
         self.update_buttons_state()
 
     def update_map_globe(self, coordinates):
@@ -564,7 +565,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             self.radioButtonHFill.isChecked() or self.radioButtonHFillWithHalo.isChecked()) else None
 
     def show_warning(self, message):
-        self.iface.messageBar().pushMessage(plugin_name(), message, level=Qgis.Warning, duration=8)
+        self.iface.messageBar().pushMessage(plugin_name(), message, level=Qgis.MessageLevel.Warning, duration=8)
 
     def on_geocoding_finished(self, geolocations):
         self.geolocations = geolocations.copy()
@@ -627,7 +628,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
                         plugin_name(), tr(u"The current view can't be located (empty map, or a view outside the area "
                                           u"of the project's projection): the globe is centred on a default point. "
                                           u"Choose another centre and click Apply changes to change it."),
-                        level=Qgis.Info, duration=12)
+                        level=Qgis.MessageLevel.Info, duration=12)
 
             elif self.radioButtonName.isChecked():
                 name = self.comboBoxNames.currentText().strip().lower()

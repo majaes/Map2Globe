@@ -86,7 +86,7 @@ def fetch_raw(
     _ = request_blocking.get(req)
     reply: QgsNetworkReplyContent = request_blocking.reply()
     reply_error = reply.error()
-    if reply_error != QNetworkReply.NoError:
+    if reply_error != QNetworkReply.NetworkError.NoError:
         # Error content will be empty in older QGIS versions:
         # https://github.com/qgis/QGIS/issues/42442
         message = (

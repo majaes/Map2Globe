@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5 - 2026-11-29
+
+* Code only, nothing changes for users: the Qt 6 compatibility check of plugins.qgis.org reported 17 enumerations
+  written in the short Qt 5 form (`Qgis.Info`, `QNetworkReply.NoError`...). They are now fully qualified
+  (`Qgis.MessageLevel.Info`, `QNetworkReply.NetworkError.NoError`...), which works on QGIS 3.44 and 4.
+
 ## 2.1.4 - 2026-11-29
 
 * Packaging only, nothing changes for users: the fingerprint stored in the country centres file is prefixed

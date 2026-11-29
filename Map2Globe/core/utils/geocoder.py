@@ -37,7 +37,7 @@ LOGGER = logging.getLogger(plugin_name())
 try:
     NO_ERROR = QNetworkReply.NetworkError.NoError
 except AttributeError:  # pragma: no cover
-    NO_ERROR = QNetworkReply.NoError
+    NO_ERROR = QNetworkReply.NetworkError.NoError
 
 # Nominatim's usage policy requires an identifying User-Agent (a generic browser one can be blocked).
 USER_AGENT = "Map2Globe-QGIS-plugin (+https://github.com/majaes/Map2Globe)"

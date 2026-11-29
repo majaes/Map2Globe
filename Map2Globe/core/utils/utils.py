@@ -30,7 +30,7 @@ import tempfile
 import time
 import uuid
 
-from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsCsException,
+from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsCsException,
                        QgsGeometry, QgsProject, QgsRectangle, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from ...definitions.settings import WGS84
@@ -100,7 +100,7 @@ def parse_lon_lat(text):
 
 def _no_error(error):
     try:
-        return error == QgsVectorFileWriter.NoError
+        return error == QgsVectorFileWriter.WriterError.NoError
     except AttributeError:  # Qt6 / QGIS 4 scoped enum
         return error == QgsVectorFileWriter.WriterError.NoError
 
@@ -235,7 +235,7 @@ def get_geometries_center(geometries, crs, project, decimals=4):
         parts.extend(geom.asGeometryCollection())
 
     if rect.width() > 180 and parts:
-        polygons = [p for p in parts if QgsWkbTypes.geometryType(p.wkbType()) == QgsWkbTypes.PolygonGeometry]
+        polygons = [p for p in parts if QgsWkbTypes.geometryType(p.wkbType()) == Qgis.GeometryType.Polygon]
         biggest = max(polygons, key=lambda p: p.area()) if polygons else max(parts, key=lambda p: p.length())
         rect = biggest.boundingBox()
 

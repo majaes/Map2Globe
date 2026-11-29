@@ -310,7 +310,7 @@ class Globe:
                 if not layer.isValid():
                     self.iface.messageBar().pushMessage(
                         tr(u"Could not load Natural Earth layer '{}'", name),
-                        level=Qgis.Warning, duration=3)
+                        level=Qgis.MessageLevel.Warning, duration=3)
                     layer = None
                 else:
                     layer.setName(name)
