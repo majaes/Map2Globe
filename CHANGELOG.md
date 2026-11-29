@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3 - 2026-11-29
+
+* **"Switch the map to a globe" did nothing** in an empty map in a projection that does not cover the view (for
+  instance a UTM zone, zoomed far out): converting the centre of the view failed with *Point outside of projection
+  domain* and the button silently did nothing (the QGIS message log only showed "Error transforming the extent"). The
+  globe is now built around a default point and a message says how to choose another centre. A layer whose centre
+  cannot be converted gives a clear message instead of an error.
+
 ## 2.1.2 - 2026-11-29
 
 * **Switching to the flat map in a small-area projection**: when the project was in a UTM zone (or a national grid,

@@ -30,7 +30,7 @@ import tempfile
 import time
 import uuid
 
-from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry,
+from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsCsException, QgsGeometry,
                        QgsProject, QgsRectangle, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from ...definitions.settings import WGS84
@@ -195,10 +195,20 @@ def transform_to_wgs84(geom, crs, qgis_instance):
 
 
 def get_map_center_coordinates(iface, qgis_instance, frmt="{:.0f}"):
+    """Longitude/latitude of the centre of the map view, or None if it can't be found.
+
+    The centre can lie outside the area of the project's projection (an empty map zoomed far out in a UTM zone, for
+    instance): the conversion then fails, which is not an error of the user.
+    """
     center_point = iface.mapCanvas().extent().center()
-    center_point = transform_to_wgs84(center_point, qgis_instance.crs(),
-                                      qgis_instance)
-    center = {'lon': float(frmt.format(center_point.x())), 'lat': float(frmt.format(center_point.y()))}
+    try:
+        center_point = transform_to_wgs84(center_point, qgis_instance.crs(), qgis_instance)
+        center = {'lon': float(frmt.format(center_point.x())), 'lat': float(frmt.format(center_point.y()))}
+    except (QgsCsException, ValueError, OverflowError):
+        return None
+    if not (math.isfinite(center['lon']) and math.isfinite(center['lat'])
+            and -180 <= center['lon'] <= 180 and -90 <= center['lat'] <= 90):
+        return None
     return center
 
 

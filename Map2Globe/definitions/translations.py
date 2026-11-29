@@ -70,6 +70,14 @@ FR = {
     "Choose another projection in the project settings to change it.":
         "La projection précédente ({}) ne convient qu'à une petite zone : la carte du monde est affichée en WGS 84. "
         "Choisissez une autre projection dans les propriétés du projet pour la changer.",
+    "The centre of this layer can't be converted to longitude and latitude (it is outside the area of its projection)":
+        "Le centre de cette couche ne peut pas être converti en longitude et latitude "
+        "(il est hors de la zone de sa projection)",
+    "The current view can't be located (empty map, or a view outside the area of the project's projection): "
+    "the globe is centred on a default point. Choose another centre and click Apply changes to change it.":
+        "La vue actuelle ne peut pas être localisée (carte vide, ou vue hors de la zone de la projection du projet) : "
+        "le globe est centré sur un point par défaut. Choisissez un autre centre puis cliquez sur "
+        "« Appliquer les modifications » pour le changer.",
     # --- Updates (optional) ---
     "Check for updates published on anbmng.com (optional)":
         "Rechercher les mises à jour publiées sur anbmng.com (facultatif)",

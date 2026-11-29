@@ -26,7 +26,7 @@ import os
 from qgis.PyQt.QtCore import QEvent, QObject, QTimer, Qt, pyqtSignal, pyqtSlot
 from qgis.PyQt import QtWidgets
 from qgis.PyQt.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QCompleter, QHBoxLayout, QPushButton
-from qgis.core import Qgis, QgsProject, QgsRectangle
+from qgis.core import Qgis, QgsCsException, QgsProject, QgsRectangle
 
 from ..core.globe import Globe
 from ..core.utils.geocoder import Geocoder
@@ -610,12 +610,24 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
                 if layer is None:
                     raise ValueError(tr(u"Make sure to have at least one layer in the project"))
                 center_point = layer.extent().center()
-
-                center_point = transform_to_wgs84(center_point, layer.crs(), self.qgis_instance)
+                try:
+                    center_point = transform_to_wgs84(center_point, layer.crs(), self.qgis_instance)
+                except QgsCsException:
+                    raise ValueError(tr(u"The centre of this layer can't be converted to longitude and latitude "
+                                        u"(it is outside the area of its projection)"))
                 coordinates = {'lon': center_point.x(), 'lat': center_point.y()}
 
             elif self.radioButtonCenter.isChecked():
                 coordinates = get_map_center_coordinates(self.iface, self.qgis_instance)
+                if coordinates is None:
+                    # An empty map in a projection that doesn't cover the view: the globe is still built, around a
+                    # default point, and the panel says how to change it
+                    coordinates = dict(DEFAULT_ORIGIN)
+                    self.iface.messageBar().pushMessage(
+                        plugin_name(), tr(u"The current view can't be located (empty map, or a view outside the area "
+                                          u"of the project's projection): the globe is centred on a default point. "
+                                          u"Choose another centre and click Apply changes to change it."),
+                        level=Qgis.Info, duration=12)
 
             elif self.radioButtonName.isChecked():
                 name = self.comboBoxNames.currentText().strip().lower()

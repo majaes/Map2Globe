@@ -154,3 +154,40 @@ def test_only_the_plugins_own_projections_count_as_a_globe():
     assert ortho.authid() == "" and Globe.is_globe_crs(ortho)  # an unnamed globe CRS made by an older version
     assert not Globe.is_globe_crs(QgsCoordinateReferenceSystem("EPSG:4326"))
     assert not Globe.is_globe_crs(QgsCoordinateReferenceSystem())
+
+
+# ---- the current view can't be located (empty map in a UTM zone, zoomed far out) ----
+
+def test_map_centre_is_none_outside_the_projection_area(qgis_iface, qgis_canvas, qgis_new_project):
+    from qgis.core import QgsRectangle
+    from ..core.utils.utils import get_map_center_coordinates
+    QgsProject.instance().setCrs(QgsCoordinateReferenceSystem("EPSG:32632"))
+    qgis_iface.mapCanvas = lambda: qgis_canvas
+    qgis_canvas.setExtent(QgsRectangle(64770910 - 3e7, -16513433 - 2e7, 64770910 + 3e7, -16513433 + 2e7))
+    assert get_map_center_coordinates(qgis_iface, QgsProject.instance()) is None
+    qgis_canvas.setExtent(QgsRectangle(500000, 500000, 700000, 700000))  # a view in Cameroon
+    assert get_map_center_coordinates(qgis_iface, QgsProject.instance()) == {'lon': 10.0, 'lat': 5.0}
+
+
+def test_the_globe_is_still_built_when_the_current_view_can_not_be_located(dock, qgis_canvas):
+    from qgis.core import QgsRectangle
+    QgsProject.instance().setCrs(QgsCoordinateReferenceSystem("EPSG:32632"))
+    qgis_canvas.setExtent(QgsRectangle(64770910 - 3e7, -16513433 - 2e7, 64770910 + 3e7, -16513433 + 2e7))
+    assert dock.radioButtonCenter.isChecked()
+    dock.pushButtonRun.click()
+    assert Globe.exists_in_map()
+    assert dock.globe.origin == {'lat': 42.5, 'lon': 0.5}  # the default point
+
+
+def test_a_layer_outside_its_projection_area_builds_nothing(dock):
+    from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
+    layer = QgsVectorLayer("Point?crs=EPSG:32632", "far", "memory")
+    feature = QgsFeature()
+    feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(64770910, -16513433)))
+    layer.dataProvider().addFeatures([feature])
+    layer.updateExtents()
+    QgsProject.instance().addMapLayer(layer)
+    dock.mMapLayerComboBox.setLayer(layer)
+    dock.radioButtonLayer.setChecked(True)
+    dock.pushButtonRun.click()  # a message, no exception, no globe
+    assert not Globe.has_plugin_layers()
