@@ -272,6 +272,38 @@ def test_flat_map_restores_the_flat_projection(globe):
     assert not QgsProject.instance().readEntry("Map2Globe", "flat_crs", "")[1]
 
 
+def test_flat_map_in_a_small_area_projection_is_shown_in_wgs84(globe):
+    """A UTM zone draws the world's countries as huge triangles: the flat map goes to WGS 84 instead."""
+    QgsProject.instance().setCrs(QgsCoordinateReferenceSystem("EPSG:32632"))
+    globe.remember_flat_state()
+    globe.add_halo(False, QColor('#ffffff'), QColor('#a6cee3'))
+    globe.change_project_projection()
+    replaced = globe.show_flat_map()
+    assert replaced is not None and replaced.authid() == "EPSG:32632"
+    assert QgsProject.instance().crs().authid() == "EPSG:4326"
+    assert not QgsProject.instance().readEntry("Map2Globe", "flat_crs", "")[1]
+
+
+def test_flat_map_keeps_a_world_projection(globe):
+    for code in ("EPSG:3857", "EPSG:4326", "ESRI:54030"):
+        QgsProject.instance().setCrs(QgsCoordinateReferenceSystem(code))
+        globe.remember_flat_state()
+        globe.change_project_projection()
+        assert globe.show_flat_map() is None
+        assert QgsProject.instance().crs().authid() == code
+
+
+def test_which_projections_suit_a_world_map():
+    for code in ("EPSG:4326", "EPSG:3857", "EPSG:4087", "ESRI:54030", "EPSG:8857"):
+        assert Globe.suits_world_map(QgsCoordinateReferenceSystem(code)), code
+    for code in ("EPSG:32632", "EPSG:2154", "EPSG:3035"):
+        assert not Globe.suits_world_map(QgsCoordinateReferenceSystem(code)), code
+    assert not Globe.suits_world_map(QgsCoordinateReferenceSystem())  # invalid
+    custom = QgsCoordinateReferenceSystem()
+    custom.createFromProj("+proj=robin +lon_0=0 +type=crs")
+    assert Globe.suits_world_map(custom)  # unknown area of use: the user's choice is kept
+
+
 def test_flat_map_without_remembered_state_falls_back_to_wgs84(globe):
     globe.add_halo(False, QColor('#ffffff'), QColor('#a6cee3'))
     globe.change_project_projection()

@@ -422,7 +422,13 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
     def on_pushButtonFlatMap_clicked(self):
         """Switch from the globe to the flat map, keeping the plugin's layers."""
         if Globe.exists_in_map():
-            self.globe.show_flat_map()
+            replaced = self.globe.show_flat_map()
+            if replaced is not None:
+                self.iface.messageBar().pushMessage(
+                    plugin_name(), tr(u"The previous projection ({}) only suits a small area: the world map is shown "
+                                      u"in WGS 84. Choose another projection in the project settings to change it.",
+                                      replaced.authid() or replaced.description()),
+                    level=Qgis.Info, duration=10)
         self.update_buttons_state()
 
     def update_map_globe(self, coordinates):

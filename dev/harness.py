@@ -22,6 +22,7 @@ parser.add_argument("--auto", metavar="FILE")
 parser.add_argument("--shrink", action="store_true", help="with --auto: shrink the canvas after building (like a panel opening)")
 parser.add_argument("--apply-country", metavar="NAME", nargs="+", help="with --auto: after building, centre on this country and click Apply changes")
 parser.add_argument("--regrat", nargs="+", metavar="STEP", help="with --auto --flat: after the flat map, apply these graticule intervals one after the other")
+parser.add_argument("--start-crs", metavar="CODE", default="EPSG:4326", help="CRS of the project before the globe (EPSG:4326 by default; try EPSG:32632)")
 parser.add_argument("--none", action="store_true", help="with --auto: halo type None (countries only)")
 parser.add_argument("--flat", nargs="?", const="outline", choices=["outline", "halo"], help="with --auto: use oceans, build the globe, then switch back to flat")
 args = parser.parse_args()
@@ -83,7 +84,7 @@ window.setCentralWidget(canvas)
 bar = QgsMessageBar(canvas)
 project = QgsProject.instance()
 bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)  # keeps the canvas in sync with the project
-project.setCrs(QgsCoordinateReferenceSystem('EPSG:4326'))  # what a new QGIS project starts with
+project.setCrs(QgsCoordinateReferenceSystem(args.start_crs))  # a new QGIS project starts with EPSG:4326
 
 # QGIS keeps the canvas CRS in sync with the project CRS; the bridge doesn't do that part.
 project.crsChanged.connect(lambda: canvas.setDestinationCrs(project.crs()))

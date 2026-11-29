@@ -66,6 +66,10 @@ FR = {
     "Enter two numbers: longitude, latitude": "Saisissez deux nombres : longitude, latitude",
     "Longitude must be between -180 and 180, latitude between -90 and 90":
         "La longitude doit être comprise entre -180 et 180, la latitude entre -90 et 90",
+    "The previous projection ({}) only suits a small area: the world map is shown in WGS 84. "
+    "Choose another projection in the project settings to change it.":
+        "La projection précédente ({}) ne convient qu'à une petite zone : la carte du monde est affichée en WGS 84. "
+        "Choisissez une autre projection dans les propriétés du projet pour la changer.",
     # --- Updates (optional) ---
     "Check for updates published on anbmng.com (optional)":
         "Rechercher les mises à jour publiées sur anbmng.com (facultatif)",

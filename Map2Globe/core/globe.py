@@ -21,6 +21,7 @@
 #  along with Map2Globe.  If not, see <https://www.gnu.org/licenses/>.
 
 import logging
+import math
 import os
 import re
 
@@ -433,25 +434,55 @@ class Globe:
         """Make the plugin's layers fit a flat map: halo and oceans covering the whole world."""
         self.flatten_globe_layers()
 
+    @staticmethod
+    def suits_world_map(crs):
+        """True if `crs` can show the whole world: a geographic CRS, a projection whose area of use is (nearly) the
+        whole world, or a CRS whose area of use is unknown (a custom projection). A UTM zone, a national grid...
+        are made for a small area: the countries of the world are drawn as huge triangles in them."""
+        if not crs.isValid():
+            return False
+        if crs.isGeographic():
+            return True
+        try:
+            bounds = crs.bounds()
+        except AttributeError:  # no area of use in this QGIS: keep the user's projection
+            return True
+        if bounds.isNull() or bounds.isEmpty() or not math.isfinite(bounds.width()):
+            return True
+        return bounds.width() >= 300 and bounds.height() >= 150
+
     def show_flat_map(self):
         """Switch from the globe back to the flat map, keeping the plugin's layers.
 
-        The project gets its flat projection and view back. The Halo and Oceans discs are built for the globe's
-        projection and look wrong on a flat map, so they are replaced by a halo and oceans covering the whole
-        world; the other layers (countries, graticules...) stay as they are. Building the globe again
-        rebuilds the halo and the oceans.
+        The project gets its flat projection and view back, if that projection can show the whole world. A
+        projection made for a small area (a UTM zone...) would draw the world's countries as huge triangles: the
+        flat map is then shown in WGS 84 and the projection that was replaced is returned (None otherwise).
+        The Halo and Oceans discs are built for the globe's projection and look wrong on a flat map, so they are
+        replaced by a halo and oceans covering the whole world; the other layers (countries, graticules...) stay
+        as they are. Building the globe again rebuilds the halo and the oceans.
         """
-        self.qgis_instance.setCrs(self._remembered_crs())
+        remembered = self._remembered_crs()
+        replaced = None
+        rect = self._remembered_extent()
+        if Globe.suits_world_map(remembered):
+            crs = remembered
+        else:
+            crs, replaced, rect = WGS84, remembered, None  # the remembered view is in the old projection's units
+        self.qgis_instance.setCrs(crs)
         self.adapt_to_flat_map()
         canvas = self.iface.mapCanvas()
-        rect = self._remembered_extent()
         if rect is not None:
             canvas.setExtent(rect)
+        elif replaced is not None:
+            world = QgsRectangle(-180, -90, 180, 90)
+            world.scale(1.05)
+            canvas.setExtent(world)
         else:
             canvas.zoomToFullExtent()
         canvas.refresh()
         for key in ("flat_crs", "flat_extent"):
             self.qgis_instance.removeEntry(Globe.FLAT_STATE_SCOPE, key)
+        return replaced
 
     def retranslate_layers(self):
         """Rename the group and the layers built by the plugin to the current language."""

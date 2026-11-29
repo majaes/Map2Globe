@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2 - 2026-11-29
+
+* **Switching to the flat map in a small-area projection**: when the project was in a UTM zone (or a national grid,
+  etc.) before the globe, restoring it drew the world's countries as huge triangles. The flat map is now shown in
+  WGS 84 when the previous projection cannot show the whole world (a message tells which one was replaced); a
+  projection that suits the world (WGS 84, Web Mercator, Robinson, Equal Earth...) is still restored, with its view.
+
 ## 2.1.1 - 2026-11-29
 
 Fixes after a full audit of the code.
