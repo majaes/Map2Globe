@@ -295,7 +295,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         u'<a href="https://cloudless.eox.at">cloudless.eox.at</a>.')
 
     def update_attributions(self):
-        """The credits: the author first, the inspiration, data sources and the Sentinel-2 licence reminder (CC BY-NC-SA)."""
+        """The credits: the author first, the inspiration, data sources and the Sentinel-2 licence reminder."""
         parts = [self.AUTHOR_CREDIT, tr(self.INSPIRED_BY), tr(self.ATTRIBUTION_DATA), tr(self.ATTRIBUTION_S2)]
         self.label_5.setText("<p>" + "</p><p>".join(parts) + "</p>")
 
@@ -344,7 +344,6 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         for widget in (self.listWidgetGeocodingResults, self.label_4, self.spinBoxMaxResults):
             widget.setVisible(is_checked)
             widget.setEnabled(is_checked)
-
 
     @pyqtSlot(bool)
     def on_radioButtonHFillWithHalo_toggled(self, is_checked):
@@ -528,7 +527,8 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         self.pushButtonApplyVisualizations.setToolTip(apply_tip)
         self.pushButtonFlatMap.setEnabled(has_globe)
         self.pushButtonFlatMap.setToolTip(
-            tr(u"Switch back to the flat map and keep the plugin's layers (the halo and the oceans are adapted to the flat map)")
+            tr(u"Switch back to the flat map and keep the plugin's layers (the halo and the oceans are adapted to "
+               u"the flat map)")
             if has_globe else tr(u"There is no globe in the map"))
 
     def populate_comboBoxProjections(self, *args):
@@ -585,9 +585,9 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def get_geocoded_coordinates(self):
         coordinates = None
-        if (len(self.geolocations) and
-            self.listWidgetGeocodingResults.count() > 0 and
-            self.listWidgetGeocodingResults.currentItem() is not None):
+        if (len(self.geolocations)
+                and self.listWidgetGeocodingResults.count() > 0
+                and self.listWidgetGeocodingResults.currentItem() is not None):
             geolocation = self.listWidgetGeocodingResults.currentItem().text()
             coordinates = self.geolocations.get(geolocation, None)
             coordinates = None if coordinates is None else {'lon': coordinates[0], 'lat': coordinates[1]}

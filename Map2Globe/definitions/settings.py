@@ -40,7 +40,10 @@ class HaloDrawMethod(enum.Enum):
 
 
 NATURAL_EARTH_BASE_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson"
-S2CLOUDLESS_WMTS_URL = "url=https://tiles.maps.eox.at/wmts?SERVICE%3DWMTS%26REQUEST%3DGetCapabilities&contextualWMSLegend=0&crs=EPSG:4326&dpiMode=7&featureCount=10&format=image/jpeg&layers=s2cloudless-2018&styles=default&tileMatrixSet=WGS84"
+S2CLOUDLESS_WMTS_URL = (
+    "url=https://tiles.maps.eox.at/wmts?SERVICE%3DWMTS%26REQUEST%3DGetCapabilities&contextualWMSLegend=0"
+    "&crs=EPSG:4326&dpiMode=7&featureCount=10&format=image/jpeg&layers=s2cloudless-2018&styles=default"
+    "&tileMatrixSet=WGS84")
 LOCAL_DATA_DIR = resources_path("data")
 DEFAULT_ORIGIN = {'lat': 42.5, 'lon': 0.5}
 

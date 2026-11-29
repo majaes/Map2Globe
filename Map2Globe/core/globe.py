@@ -172,7 +172,7 @@ class Globe:
                 layer.renderer().symbol().setColor(countries_color)
 
             ne_data[u'Countries'] = (
-                'ne_{}_admin_0_countries.geojson'.format(countries_res), lambda l: style_countries(l))
+                'ne_{}_admin_0_countries.geojson'.format(countries_res), lambda layer: style_countries(layer))
 
         if len(ne_data):
             self.load_natural_earth_data(ne_data)
@@ -271,8 +271,9 @@ class Globe:
         if group is None:
             return False
         managed = Globe.managed_layer_names()
-        return any(node.layer() is not None and (node.layer().name() in managed
-                                                  or node.layer().customProperty(Graticules.STEP_KEY) is not None)
+        return any(node.layer() is not None
+                   and (node.layer().name() in managed
+                        or node.layer().customProperty(Graticules.STEP_KEY) is not None)
                    for node in group.findLayers())
 
     def load_natural_earth_data(self, ne_data):

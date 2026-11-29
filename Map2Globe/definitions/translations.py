@@ -133,7 +133,8 @@ FR = {
     "Switch the map to a globe first: there is nothing to update yet":
         "Passez d’abord la carte en globe : il n’y a encore rien à mettre à jour",
     "Switch back to the flat map and keep the plugin's layers (the halo and the oceans are adapted to the flat map)":
-        "Revenir à la carte à plat en gardant les couches du plugin (le halo et les océans sont adaptés à la carte plate)",
+        "Revenir à la carte à plat en gardant les couches du plugin (le halo et les océans sont adaptés à la carte "
+        "plate)",
     "There is no globe in the map": "Il n’y a pas de globe dans la carte",
     "Traceback": "Détail de l'erreur",
 }
