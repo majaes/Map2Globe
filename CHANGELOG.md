@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 - 2026-11-29
+
+* New **Support Map2Globe** button at the bottom of the panel. It is inactive for now: it will open the donation page once
+  one is set up. It sends nothing and contacts no server.
+
 ## 2.0.0 - 2026-11-29
 
 * **Works on QGIS 3.44 LTR (Qt 5) and QGIS 4.x (Qt 6)**; tested on QGIS 3.44.15 and QGIS 4.0.1.

@@ -257,6 +257,8 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def update_tooltips(self):
         self.pushButtonRun.setToolTip(tr(u"Build the globe from the settings above"))
+        # Not active yet: the donation page will be linked later
+        self.pushButtonSupport.setToolTip(tr(u"Coming soon: support the development of Map2Globe"))
 
     ATTRIBUTION_DATA = (
         u'The free vector and raster map data used come from the '

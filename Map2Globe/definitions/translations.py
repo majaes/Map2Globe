@@ -61,6 +61,8 @@ FR = {
         "Il n'y a pas encore de couches Map2Globe à mettre à jour : passez d'abord la carte en globe",
     "Update the layers of the flat map (colours, graticules, halo and oceans)":
         "Met à jour les couches de la carte plate (couleurs, graticules, halo et océans)",
+    "Support Map2Globe": "Soutenir Map2Globe",
+    "Coming soon: support the development of Map2Globe": "Bientôt : soutenir le développement de Map2Globe",
     # --- Updates (optional) ---
     "Check for updates published on anbmng.com (optional)":
         "Rechercher les mises à jour publiées sur anbmng.com (facultatif)",
