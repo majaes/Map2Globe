@@ -167,17 +167,53 @@ class Globe:
         if len(ne_data):
             self.load_natural_earth_data(ne_data)
 
-        gra = Graticules(graticules_res)
         if load_graticules:
-            # Recreate rather than reuse so a changed color/resolution is always applied
-            [self.qgis_instance.removeMapLayer(lyr.id()) for lyr in Globe.layers_named(u'Graticules')]
-            graticule_layer = gra.create_graticules(graticules_color)
-            if graticule_layer.isValid():
-                self.insert_layer_to_group(graticule_layer)
-            else:
-                LOGGER.warning(tr('Could not add graticules'), extra=bar_msg())
+            self.show_graticules(graticules_res, graticules_color)
 
         self.iface.mapCanvas().refresh()
+
+    @staticmethod
+    def graticule_layers():
+        """The project's graticule layers (one per interval), whatever the language of their names."""
+        names = all_names(u'Graticules')
+        return [layer for layer in QgsProject.instance().mapLayers().values()
+                if any(layer.name() == name or layer.name().startswith(name + u" ") for name in names)]
+
+    def show_graticules(self, spacing, color):
+        """Show the graticules of an interval: reuse the layer if the project already has one, create it otherwise.
+
+        Every other graticule layer is hidden (not deleted), so that changing the interval back and forth never
+        piles up identical layers.
+        """
+        step = str(spacing)
+        existing = [layer for layer in Globe.graticule_layers() if layer.customProperty(Graticules.STEP_KEY) == step]
+        if existing:
+            layer = existing[0]
+            Graticules._set_styles(layer, color)  # the colour may have changed: not a new layer
+            if layer.name() != Graticules.layer_name(step):
+                layer.setName(Graticules.layer_name(step))
+        else:
+            layer = Graticules(spacing).create_graticules(color)
+            if not layer.isValid():
+                LOGGER.warning(tr('Could not add graticules'), extra=bar_msg())
+                return
+            self.insert_layer_to_group(layer)
+        root = self.qgis_instance.layerTreeRoot()
+        for other in Globe.graticule_layers():
+            node = root.findLayer(other.id())
+            if node is not None:
+                node.setItemVisibilityChecked(other.id() == layer.id())
+
+    @staticmethod
+    def has_plugin_layers():
+        """True if the project has layers built by the plugin (a globe or a flat map), whatever its projection."""
+        group = Globe.find_group()
+        if group is None:
+            return False
+        managed = Globe.managed_layer_names()
+        return any(node.layer() is not None and (node.layer().name() in managed
+                                                  or node.layer().customProperty(Graticules.STEP_KEY) is not None)
+                   for node in group.findLayers())
 
     def load_natural_earth_data(self, ne_data):
         connection_type = LayerConnectionType(
@@ -274,14 +310,24 @@ class Globe:
                   + [(x, max_lat) for x in range(180, -181, -2)] + [(-180, y) for y in range(max_lat, -max_lat - 1, -2)])
         return QgsGeometry.fromPolygonXY([[QgsPointXY(x, y) for x, y in coords]])
 
-    def _flat_layer_from(self, disc, file_stem, msgid):
-        """A WGS84 layer called `msgid`, holding the whole world, to take the place of the globe's `disc` layer."""
+    def _flat_world_layer(self, msgid, file_stem):
+        """A WGS84 layer called `msgid` holding the whole world, the halo or the oceans of a flat map."""
         layer = QgsVectorLayer("Polygon?crs=EPSG:4326", tr(msgid), "memory")
         feature = QgsFeature()
         feature.setGeometry(self._world_rectangle())
         layer.dataProvider().addFeatures([feature])
-        layer = persist_layer(layer, file_stem, tr(msgid))
-        return layer
+        return persist_layer(layer, file_stem, tr(msgid))
+
+    def add_flat_halo(self, use_effects, stroke_color, fill_color=None, halo_with_fill=False):
+        """Halo and oceans for a flat map (same options as add_halo): layers covering the whole world."""
+        if halo_with_fill:
+            self.add_flat_halo(True, stroke_color)
+        else:
+            self.remove_halo()
+        oceans = fill_color is not None
+        layer = self._flat_world_layer(u'Oceans' if oceans else u'Halo', 'oceans_flat' if oceans else 'halo_flat')
+        Halo.set_halo_styles(layer, HaloDrawMethod.buffered_point, stroke_color, use_effects, fill_color)
+        self.insert_layer_to_group(layer, 0 if use_effects else -1)
 
     def flatten_globe_layers(self):
         """Replace the Oceans and Halo discs by their flat map version, covering the whole world.
@@ -310,11 +356,9 @@ class Globe:
                 except Exception:  # unusual renderer: sensible defaults
                     LOGGER.debug("Could not read the style of the %s layer", msgid, exc_info=True)
                     color, stroke, use_effects = DEFAULT_HALO_FILL_COLOR, DEFAULT_HALO_COLOR, False
-                layer = self._flat_layer_from(disc, stem, msgid)
+                layer = self._flat_world_layer(msgid, stem)
                 if msgid == u'Oceans':
-                    flat_symbol = QgsFillSymbol.createSimple({'color': color.name(), 'outline_style': 'no'})
-                    flat_symbol.setColor(color)
-                    layer.renderer().setSymbol(flat_symbol)
+                    Halo.set_halo_styles(layer, HaloDrawMethod.buffered_point, stroke, False, color)
                     index = len(group.children())  # under everything else
                 else:
                     Halo.set_halo_styles(layer, HaloDrawMethod.buffered_point, stroke, use_effects, None)
@@ -355,6 +399,11 @@ class Globe:
         for node in group.findLayers():
             layer = node.layer()
             if layer is None:
+                continue
+            step = layer.customProperty(Graticules.STEP_KEY)
+            if step:
+                if layer.name() != Graticules.layer_name(step):
+                    layer.setName(Graticules.layer_name(step))
                 continue
             for msgid in Globe.LAYER_MSGIDS:
                 if layer.name() in all_names(msgid):

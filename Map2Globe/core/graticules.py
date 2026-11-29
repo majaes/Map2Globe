@@ -35,6 +35,13 @@ densify grid!
 
 class Graticules:
     LAYER_NAME = TrAttr('Graticules')
+    # Custom property of a graticule layer: its interval in degrees (one layer per interval)
+    STEP_KEY = "map2globe/graticule_step"
+
+    @staticmethod
+    def layer_name(spacing):
+        """Name of the layer of an interval, in the current language: "Graticules 10°"."""
+        return u"{} {}\u00b0".format(tr(u'Graticules'), spacing)
 
     def __init__(self, spacing=30, num_vertices=100) -> None:
         self.spacing = spacing
@@ -45,7 +52,8 @@ class Graticules:
         tmp_grid_layer = self._create_grid_layer()
         layer = self._create_graticule_layer(tmp_grid_layer)
         # Save it like the countries (no more "temporary scratch layer")
-        layer = persist_layer(layer, 'graticules', self.LAYER_NAME)
+        layer = persist_layer(layer, 'graticules_{}'.format(self.spacing), self.layer_name(self.spacing))
+        layer.setCustomProperty(self.STEP_KEY, str(self.spacing))
         self._set_styles(layer, stroke_color)
         return layer
 

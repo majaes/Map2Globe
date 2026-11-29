@@ -13,7 +13,8 @@ and extended for QGIS 3.44 LTR and QGIS 4.
   the Pays/Countries layer is renamed to the language in use.
 * **Centre the globe** on the current view, a country (searchable list), a layer, coordinates or an address
   (OpenStreetMap Nominatim geocoding, limited to one request per second).
-* **Apply changes** updates the existing globe; it is only enabled while the map shows a globe.
+* **Apply changes** updates the existing globe, and also the layers of the flat map (colours, graticules, halo and oceans); it is enabled as soon as the project has layers built by the plugin.
+* **One graticule layer per interval** (2, 5, 10, 20, 30 degrees): *Apply changes* only creates the layer of an interval the project does not have yet; the other intervals are hidden, not deleted.
 * The globe's projection is named *Map2Globe - <projection>* instead of "unknown CRS" (one entry, updated in place).
 * **French / English** interface with a FR / EN toggle, remembered between sessions; the generated layers follow the
   language.

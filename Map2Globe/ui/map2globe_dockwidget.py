@@ -378,14 +378,15 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     @pyqtSlot()
     def on_pushButtonApplyVisualizations_clicked(self):
-        """Update the globe that already exists in the map. Never builds anything in a workspace without one."""
+        """Update the globe, or the flat map, built by the plugin. Never builds anything in a workspace without one."""
         if self.is_initializing:
             return
-        if not Globe.exists_in_map():
-            self.show_warning(tr(u"There is no globe to update yet: switch the map to a globe first"))
-            self.update_buttons_state()
-            return
-        self.update_map_globe()
+        if Globe.exists_in_map():
+            self.update_map_globe()
+        elif Globe.has_plugin_layers():
+            self.update_flat_map()
+        else:
+            self.show_warning(tr(u"There are no Map2Globe layers to update yet: switch the map to a globe first"))
         self.update_buttons_state()
 
     @pyqtSlot()
@@ -418,6 +419,16 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         self.globe.set_group_visibility(True)
         self.add_halo_to_globe()
         self.globe.zoom_to_globe()
+
+    def update_flat_map(self):
+        """Apply the colours, the graticules interval, the halo... to the layers of the flat map."""
+        self.is_building = True
+        try:
+            self.load_data_to_globe()
+            self.add_halo_to_flat_map()
+            self.iface.mapCanvas().refresh()
+        finally:
+            self.is_building = False
 
     @pyqtSlot()
     def on_pushButtonRun_clicked(self):
@@ -462,16 +473,22 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             self.globe.adapt_to_flat_map()
 
     def update_buttons_state(self, *args):
-        """"Apply changes" and "Switch the map to flat" only make sense while the map shows a globe."""
+        """"Switch the map to flat" needs a globe; "Apply changes" needs layers built by the plugin (globe or flat)."""
         has_globe = Globe.exists_in_map()
         # The globe is already there: "Apply changes" is the way to update it
         self.pushButtonRun.setEnabled(not has_globe)
         self.pushButtonRun.setToolTip(
             tr(u"The map already shows a globe: use \"Apply changes\" to update it") if has_globe
             else tr(u"Build the globe from the settings above"))
-        self.pushButtonApplyVisualizations.setEnabled(has_globe)
-        self.pushButtonApplyVisualizations.setToolTip(
-            "" if has_globe else tr(u"Switch the map to a globe first: there is nothing to update yet"))
+        has_layers = has_globe or Globe.has_plugin_layers()
+        self.pushButtonApplyVisualizations.setEnabled(has_layers)
+        if has_globe:
+            apply_tip = ""
+        elif has_layers:
+            apply_tip = tr(u"Update the layers of the flat map (colours, graticules, halo and oceans)")
+        else:
+            apply_tip = tr(u"Switch the map to a globe first: there is nothing to update yet")
+        self.pushButtonApplyVisualizations.setToolTip(apply_tip)
         self.pushButtonFlatMap.setEnabled(has_globe)
         self.pushButtonFlatMap.setToolTip(
             tr(u"Switch back to the flat map and keep the plugin's layers (the halo and the oceans are adapted to the flat map)")
@@ -497,6 +514,13 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         else:
             self.globe.add_halo(self.radioButtonHHalo.isChecked(), self.mColorButtonHalo.color(),
                                 self.get_halo_fill_color(), self.radioButtonHFillWithHalo.isChecked())
+
+    def add_halo_to_flat_map(self):
+        if self.radioButtonHNone.isChecked():
+            self.globe.remove_halo()
+        else:
+            self.globe.add_flat_halo(self.radioButtonHHalo.isChecked(), self.mColorButtonHalo.color(),
+                                     self.get_halo_fill_color(), self.radioButtonHFillWithHalo.isChecked())
 
     def get_halo_fill_color(self):
         return self.mColorButtonHFill.color() if (

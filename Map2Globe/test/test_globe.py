@@ -66,6 +66,38 @@ def test_loading_graticules(globe, qgis_iface, qgis_canvas):
     assert "Graticules" in names
 
 
+def test_graticules_one_layer_per_interval(globe, qgis_processing):
+    blue = QColor(Qt.GlobalColor.blue)
+    root = QgsProject.instance().layerTreeRoot()
+
+    def state():
+        return {l.name(): root.findLayer(l.id()).itemVisibilityChecked() for l in Globe.graticule_layers()}
+
+    globe.load_data(False, False, True, blue, blue, '50m', '10')
+    assert state() == {"Graticules 10\u00b0": True}
+    first = Globe.graticule_layers()[0].id()
+    globe.load_data(False, False, True, blue, QColor(Qt.GlobalColor.red), '50m', '10')
+    assert len(Globe.graticule_layers()) == 1 and Globe.graticule_layers()[0].id() == first  # nothing new
+    globe.load_data(False, False, True, blue, blue, '50m', '5')
+    assert state() == {"Graticules 10\u00b0": False, "Graticules 5\u00b0": True}  # new layer, the other hidden
+    globe.load_data(False, False, True, blue, blue, '50m', '10')
+    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": False}  # back: reused, no third layer
+
+
+def test_flat_halo_options(globe):
+    white, blue = QColor('#ffffff'), QColor('#a6cee3')
+    QgsProject.instance().setCrs(QgsCoordinateReferenceSystem("EPSG:4326"))
+    globe.add_flat_halo(False, white, blue, halo_with_fill=True)
+    nodes = {node.layer().name(): node.layer() for node in globe.group.findLayers()}
+    assert set(nodes) == {"Halo", "Oceans"} and all(l.extent().width() == 360 for l in nodes.values())
+    assert all(l.crs().authid() == "EPSG:4326" for l in nodes.values())
+    globe.add_flat_halo(True, white)  # halo only: the oceans go away
+    assert [l.name() for l in (n.layer() for n in globe.group.findLayers())] == ["Halo"]
+    globe.add_flat_halo(False, white, blue)  # outline with oceans: a single Oceans layer
+    assert [l.name() for l in (n.layer() for n in globe.group.findLayers())] == ["Oceans"]
+    assert Globe.has_plugin_layers()
+
+
 def test_loading_s2cloudless(globe, qgis_iface, qgis_canvas):
     """Test loading data"""
     assert len(qgis_iface.getMockLayers()) == 0
@@ -80,7 +112,7 @@ def test_loading_s2cloudless_countries_and_graticules(globe, qgis_iface, qgis_ca
     try:
         globe.load_data(True, True, True, QColor(Qt.GlobalColor.blue), QColor(Qt.GlobalColor.blue), '50m', 10)
         names = get_existing_layer_names(qgis_iface, qgis_canvas)
-        expected_names = {"Graticules", "S2 Cloudless 2018", "Countries"}
+        expected_names = {"Graticules 10\u00b0", "S2 Cloudless 2018", "Countries"}
         assert names == expected_names
     except QgsProcessingException:
         # In QGIS 3.10 docker image, the algorithm native:creategrid seems to be missing...

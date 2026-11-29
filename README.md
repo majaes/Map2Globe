@@ -22,7 +22,8 @@ un clic. L'interface est en français et en anglais (bouton FR / EN).*
 * Layers: **countries** (Natural Earth, bundled: works offline), **graticules**, **oceans**, **halo** and optional
   **Sentinel-2 cloudless** imagery.
 * **Centre the globe** on the current view, a country (searchable list), a layer, coordinates or an address.
-* Colours and styles can be changed, then applied to the existing globe with **Apply changes**.
+* Colours and styles can be changed, then applied with **Apply changes**, on the globe **and on the flat map**.
+* **One graticule layer per interval** (2, 5, 10, 20 or 30 degrees): changing the interval and clicking *Apply changes* creates the layer only if the project does not have it yet, and hides the other intervals.
 * The globe's projection is named *Map2Globe - Azimuthal Orthographic* instead of "unknown CRS".
 * **French and English** interface (FR / EN toggle at the top of the panel; English by default). The generated layers follow the language.
 
@@ -77,7 +78,7 @@ covers the globe, the language switch, the geocoder and the plugin metadata.
 1. Open the panel with the globe button of the Map2Globe toolbar or the *Plugins > Map2Globe* menu.
 2. Choose the data sources, the projection and what to centre the globe on.
 3. Click **Switch the map to a globe**.
-4. Change the colours or the centre, then click **Apply changes** to update the globe.
+4. Change the colours, the graticule interval or the centre, then click **Apply changes** to update the globe (or the flat map, when the layers are shown flat).
 5. Click **Switch the map to flat** to go back to a flat map (the plugin's layers are kept).
 
 To use the globe in a print layout, add the map with the layout's own *Add Map* tool: it shows the map drawn in the

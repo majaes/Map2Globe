@@ -21,6 +21,7 @@ parser.add_argument("--fr", action="store_true")
 parser.add_argument("--auto", metavar="FILE")
 parser.add_argument("--shrink", action="store_true", help="with --auto: shrink the canvas after building (like a panel opening)")
 parser.add_argument("--apply-country", metavar="NAME", nargs="+", help="with --auto: after building, centre on this country and click Apply changes")
+parser.add_argument("--regrat", nargs="+", metavar="STEP", help="with --auto --flat: after the flat map, apply these graticule intervals one after the other")
 parser.add_argument("--none", action="store_true", help="with --auto: halo type None (countries only)")
 parser.add_argument("--flat", nargs="?", const="outline", choices=["outline", "halo"], help="with --auto: use oceans, build the globe, then switch back to flat")
 args = parser.parse_args()
@@ -109,6 +110,8 @@ if args.auto:
     def _auto():
         if args.apply_country:
             dock.radioButtonHFillWithHalo.setChecked(True)
+        if args.regrat:
+            dock.checkBoxGraticules.setChecked(True)
         if args.none:
             dock.radioButtonHNone.setChecked(True)
         if args.flat:
@@ -123,9 +126,15 @@ if args.auto:
                 dock.pushButtonApplyVisualizations.click()
             for i, name in enumerate(args.apply_country):
                 QTimer.singleShot(1500 * (i + 1), lambda name=name: _apply(name))
+        if args.regrat:
+            def _regrat(step):
+                dock.comboBoxGraticules.setCurrentText(step + "°")
+                dock.pushButtonApplyVisualizations.click()
+            for i, step in enumerate(args.regrat):
+                QTimer.singleShot(2500 + 2000 * i, lambda step=step: _regrat(step))
         if args.shrink:
             QTimer.singleShot(1500, lambda: canvas.setFixedHeight(330))
-        QTimer.singleShot(1500 * (len(args.apply_country) + 2) if args.apply_country else 2500 if not args.flat else 4000 if not args.shrink else 4500, _grab)
+        QTimer.singleShot(2500 + 2000 * (len(args.regrat) + 1) if args.regrat else 1500 * (len(args.apply_country) + 2) if args.apply_country else 2500 if not args.flat else 4000 if not args.shrink else 4500, _grab)
 
     def _grab():
         canvas.waitWhileRendering()

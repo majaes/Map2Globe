@@ -57,6 +57,10 @@ FR = {
     "Apply changes": "Appliquer les modifications",
     "Switch the map to a globe": "Passer la carte en globe",
     "Switch the map to flat": "Passer la carte à plat",
+    "There are no Map2Globe layers to update yet: switch the map to a globe first":
+        "Il n'y a pas encore de couches Map2Globe à mettre à jour : passez d'abord la carte en globe",
+    "Update the layers of the flat map (colours, graticules, halo and oceans)":
+        "Met à jour les couches de la carte plate (couleurs, graticules, halo et océans)",
     # --- Updates (optional) ---
     "Check for updates published on anbmng.com (optional)":
         "Rechercher les mises à jour publiées sur anbmng.com (facultatif)",
