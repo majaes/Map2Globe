@@ -207,7 +207,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
         # Radio buttons share one column width, fields take the rest
         self.gridLayoutCentering.setColumnStretch(1, 1)
-        self.gridLayoutSources.setColumnStretch(1, 1)
+        self.horizontalLayoutGraticules.setStretch(1, 1)  # the slider takes the room
         self.comboBoxNames.setMinimumContentsLength(10)
         self.lineEditLonLat.setPlaceholderText("0.5, 42.5")
 
