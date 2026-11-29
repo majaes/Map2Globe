@@ -22,14 +22,14 @@ from qgis.core import QgsApplication  # noqa: E402
 app = QgsApplication([], False)
 app.initQgis()
 
-from Map2Globe.core.utils.utils import COUNTRY_CENTERS_FILE, load_name_centers  # noqa: E402
+from Map2Globe.core.utils.utils import COUNTRY_CENTERS_FILE, load_name_centers, source_fingerprint  # noqa: E402
 
 data_dir = os.path.join(ROOT, "Map2Globe", "resources", "data")
 source = os.path.join(data_dir, "ne_50m_admin_0_countries.geojson")
 centers = load_name_centers(source, "NAME")
 target = os.path.join(data_dir, COUNTRY_CENTERS_FILE)
 with open(target, "w", encoding="utf-8") as f:
-    json.dump({"source": os.path.basename(source), "source_size": os.path.getsize(source),
+    json.dump({"source": os.path.basename(source), "source_sha256": source_fingerprint(source),
                "centers": dict(sorted(centers.items()))}, f, ensure_ascii=False, indent=0, sort_keys=False)
 print("wrote {} ({} countries)".format(os.path.relpath(target, ROOT), len(centers)))
 app.exitQgis()

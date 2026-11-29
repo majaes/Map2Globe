@@ -20,6 +20,7 @@
 #  You should have received a copy of the GNU General Public License
 #  along with Map2Globe.  If not, see <https://www.gnu.org/licenses/>.
 
+import hashlib
 import json
 import math
 import os
@@ -235,6 +236,14 @@ def get_geometries_center(geometries, crs, project, decimals=4):
 COUNTRY_CENTERS_FILE = "country_centers_50m.json"
 
 
+def source_fingerprint(path):
+    """SHA-256 of a text file that does not depend on the line endings (a checkout on Windows and one on Linux do not
+    give the same bytes) nor on the trailing whitespace."""
+    with open(path, "rb") as f:
+        content = f.read().replace(b"\r\n", b"\n").rstrip()
+    return hashlib.sha256(content).hexdigest()
+
+
 def load_country_centers(geojson_path, json_path=None):
     """{name: {'lon':.., 'lat':..}} of the bundled countries.
 
@@ -246,7 +255,7 @@ def load_country_centers(geojson_path, json_path=None):
     try:
         with open(json_path, encoding="utf-8") as f:
             data = json.load(f)
-        if data.get("source_size") == os.path.getsize(geojson_path) and data.get("centers"):
+        if data.get("source_sha256") == source_fingerprint(geojson_path) and data.get("centers"):
             return data["centers"]
     except (OSError, ValueError, AttributeError):
         pass

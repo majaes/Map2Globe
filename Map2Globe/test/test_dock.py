@@ -101,7 +101,7 @@ def test_updates_checkbox_registers_and_removes_the_repository(dock, monkeypatch
 def test_country_centres_file_matches_the_geojson():
     with open(os.path.join(LOCAL_DATA_DIR, utils.COUNTRY_CENTERS_FILE), encoding="utf-8") as f:
         stored = json.load(f)
-    assert stored["source_size"] == os.path.getsize(GEOJSON)
+    assert stored["source_sha256"] == utils.source_fingerprint(GEOJSON)
     computed = load_name_centers(GEOJSON, "NAME")
     assert set(stored["centers"]) == set(computed)
     for name, centre in computed.items():
@@ -110,7 +110,7 @@ def test_country_centres_file_matches_the_geojson():
 
 def test_country_centres_are_computed_when_the_file_is_stale(tmp_path):
     stale = tmp_path / "centres.json"
-    stale.write_text(json.dumps({"source_size": 1, "centers": {"Nowhere": {"lon": 0, "lat": 0}}}))
+    stale.write_text(json.dumps({"source_sha256": "0", "centers": {"Nowhere": {"lon": 0, "lat": 0}}}))
     centres = load_country_centers(GEOJSON, str(stale))
     assert "Nowhere" not in centres and "France" in centres
     assert "France" in load_country_centers(GEOJSON, str(tmp_path / "missing.json"))
