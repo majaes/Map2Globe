@@ -23,7 +23,7 @@
 import pytest
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
-from qgis.core import QgsApplication, QgsCoordinateReferenceSystem, QgsProject, QgsProcessingException, Qgis, QgsVectorLayer
+from qgis.core import QgsApplication, QgsLayerTree, QgsCoordinateReferenceSystem, QgsProject, QgsProcessingException, Qgis, QgsVectorLayer
 
 from ..core.globe import Globe
 from ..definitions.projections import Projections
@@ -73,7 +73,7 @@ def test_graticules_one_layer_per_interval(globe, qgis_processing):
     def state():
         return {l.name(): root.findLayer(l.id()).itemVisibilityChecked() for l in Globe.graticule_layers()}
 
-    globe.load_data(False, False, True, blue, blue, '50m', '10')
+    globe.load_data(False, True, True, blue, blue, '50m', '10')
     assert state() == {"Graticules 10\u00b0": True}
     first = Globe.graticule_layers()[0].id()
     globe.load_data(False, False, True, blue, QColor(Qt.GlobalColor.red), '50m', '10')
@@ -82,6 +82,27 @@ def test_graticules_one_layer_per_interval(globe, qgis_processing):
     assert state() == {"Graticules 10\u00b0": False, "Graticules 5\u00b0": True}  # new layer, the other hidden
     globe.load_data(False, False, True, blue, blue, '50m', '10')
     assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": False}  # back: reused, no third layer
+    # a rebuild of the group visibility keeps the hidden interval hidden
+    globe.set_group_visibility(True)
+    assert state() == {"Graticules 10\u00b0": True, "Graticules 5\u00b0": False}
+
+    # the layers sit in a "Graticules" sub-folder of the Globe group, below the Countries layer
+    folder = Globe.find_graticule_group()
+    assert folder is not None and folder.name() == "Graticules"
+    assert {n.layer().name() for n in folder.findLayers()} == {"Graticules 10\u00b0", "Graticules 5\u00b0"}
+    children = Globe.find_group().children()
+    countries = [i for i, c in enumerate(children) if QgsLayerTree.isLayer(c) and c.layer().name() == "Countries"]
+    assert countries and countries[0] < children.index(folder)
+    # even when the countries layer is dragged under the folder, the next load puts the folder back below it
+    group = Globe.find_group()
+    node = group.children()[countries[0]]
+    clone = node.clone()
+    group.insertChildNode(len(group.children()), clone)
+    group.removeChildNode(node)
+    globe.load_data(False, False, True, blue, blue, '50m', '10')
+    children = Globe.find_group().children()
+    countries = [i for i, c in enumerate(children) if QgsLayerTree.isLayer(c) and c.layer().name() == "Countries"]
+    assert countries[0] < children.index(Globe.find_graticule_group())
 
 
 def test_flat_halo_options(globe):

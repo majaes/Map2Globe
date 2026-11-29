@@ -23,7 +23,7 @@ un clic. L'interface est en français et en anglais (bouton FR / EN).*
   **Sentinel-2 cloudless** imagery.
 * **Centre the globe** on the current view, a country (searchable list), a layer, coordinates or an address.
 * Colours and styles can be changed, then applied with **Apply changes**, on the globe **and on the flat map**.
-* **One graticule layer per interval** (2, 5, 10, 20 or 30 degrees): changing the interval and clicking *Apply changes* creates the layer only if the project does not have it yet, and hides the other intervals.
+* **One graticule layer per interval** (2, 5, 10, 20 or 30 degrees): changing the interval and clicking *Apply changes* creates the layer only if the project does not have it yet, and hides the other intervals. The graticule layers sit in a *Graticules* sub-folder of the *Globe* group, always below the countries layer.
 * The globe's projection is named *Map2Globe - Azimuthal Orthographic* instead of "unknown CRS".
 * **French and English** interface (FR / EN toggle at the top of the panel; English by default). The generated layers follow the language.
 

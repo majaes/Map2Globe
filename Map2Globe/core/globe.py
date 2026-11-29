@@ -25,7 +25,8 @@ import os
 
 from qgis.PyQt.QtCore import QTimer
 from qgis.core import (QgsApplication, QgsProject, QgsCoordinateReferenceSystem, Qgis, QgsRasterLayer, QgsVectorLayer,
-                       QgsMapSettings, QgsRectangle, QgsFeature, QgsGeometry, QgsPointXY, QgsFillSymbol)
+                       QgsMapSettings, QgsRectangle, QgsFeature, QgsGeometry, QgsPointXY, QgsFillSymbol,
+                       QgsLayerTree, QgsLayerTreeGroup)
 
 from .graticules import Graticules
 from .halo import Halo
@@ -144,7 +145,17 @@ class Globe:
         self.projection = projection
 
     def set_group_visibility(self, is_visible):
+        # Only one graticule interval is shown: the others stay hidden whatever the rest of the group does
+        root = self.qgis_instance.layerTreeRoot()
+        states = {}
+        for layer in Globe.graticule_layers():
+            node = root.findLayer(layer.id())
+            if node is not None:
+                states[layer.id()] = node.itemVisibilityChecked()
         self.group.setItemVisibilityCheckedRecursive(is_visible)
+        if is_visible:
+            for layer_id, state in states.items():
+                root.findLayer(layer_id).setItemVisibilityChecked(state)
 
     def load_data(self, load_s2, load_countries, load_graticules, countries_color, graticules_color,
                   counties_res, graticules_res):
@@ -187,6 +198,7 @@ class Globe:
         """
         step = str(spacing)
         existing = [layer for layer in Globe.graticule_layers() if layer.customProperty(Graticules.STEP_KEY) == step]
+        folder = self.graticule_group()
         if existing:
             layer = existing[0]
             Graticules._set_styles(layer, color)  # the colour may have changed: not a new layer
@@ -197,12 +209,63 @@ class Globe:
             if not layer.isValid():
                 LOGGER.warning(tr('Could not add graticules'), extra=bar_msg())
                 return
-            self.insert_layer_to_group(layer)
+            self.qgis_instance.addMapLayer(layer, False)
+        # Every graticule layer (also the ones of older versions, which sat in the Globe group) goes in the folder
+        for graticule in Globe.graticule_layers() + ([layer] if layer not in Globe.graticule_layers() else []):
+            self._move_layer_to_folder(graticule, folder)
         root = self.qgis_instance.layerTreeRoot()
         for other in Globe.graticule_layers():
             node = root.findLayer(other.id())
             if node is not None:
                 node.setItemVisibilityChecked(other.id() == layer.id())
+        folder.setItemVisibilityChecked(True)
+
+    @staticmethod
+    def find_graticule_group():
+        """The "Graticules" sub-folder of the Globe group, or None."""
+        group = Globe.find_group()
+        if group is None:
+            return None
+        names = all_names(u'Graticules')
+        for child in group.children():
+            if QgsLayerTree.isGroup(child) and child.name() in names:
+                return child
+        return None
+
+    @staticmethod
+    def _countries_node(group):
+        names = all_names(u'Countries')
+        for node in group.children():
+            if QgsLayerTree.isLayer(node) and node.layer() is not None and node.layer().name() in names:
+                return node
+        return None
+
+    def graticule_group(self):
+        """The "Graticules" sub-folder of the Globe group, created if needed and always kept below the Countries
+        layer (the countries are drawn over the graticules)."""
+        group = self.group
+        folder = Globe.find_graticule_group()
+        countries = Globe._countries_node(group)
+        children = group.children()
+        if folder is None:
+            folder = QgsLayerTreeGroup(tr(u'Graticules'))
+            group.insertChildNode(children.index(countries) + 1 if countries is not None else len(children), folder)
+            folder = Globe.find_graticule_group()
+        elif countries is not None and children.index(folder) < children.index(countries):
+            clone = folder.clone()
+            group.insertChildNode(children.index(countries) + 1, clone)
+            group.removeChildNode(folder)
+            folder = Globe.find_graticule_group()
+        return folder
+
+    def _move_layer_to_folder(self, layer, folder):
+        node = self.qgis_instance.layerTreeRoot().findLayer(layer.id())
+        if node is None:
+            folder.insertLayer(0, layer)
+        elif folder.findLayer(layer.id()) is None:
+            clone = node.clone()
+            folder.insertChildNode(0, clone)
+            node.parent().removeChildNode(node)
 
     @staticmethod
     def has_plugin_layers():
@@ -396,6 +459,9 @@ class Globe:
         if group is None:
             return
         group.setName(Globe.GROUP_NAME)
+        folder = Globe.find_graticule_group()
+        if folder is not None:
+            folder.setName(tr(u'Graticules'))
         for node in group.findLayers():
             layer = node.layer()
             if layer is None:

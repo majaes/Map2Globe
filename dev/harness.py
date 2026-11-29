@@ -144,7 +144,13 @@ if args.auto:
         print("crs:", project.crs().authid(), project.crs().description())
         for l in project.mapLayers().values():
             print("layer:", l.name(), l.crs().authid(), l.crs().description(), l.extent().toString(0))
-        print("tree:", [(n.layer().name(), n.itemVisibilityChecked()) for n in project.layerTreeRoot().findLayers()])
+        def _walk(node, depth=0):
+            for child in node.children():
+                label = child.name() if hasattr(child, "layer") is False or child.layer() is None else child.layer().name()
+                print("tree:", "  " * depth + label, child.itemVisibilityChecked())
+                if hasattr(child, "children") and child.children():
+                    _walk(child, depth + 1)
+        _walk(project.layerTreeRoot())
         window.grab().save(args.auto)
         print("screenshot:", args.auto)
         app.quit()

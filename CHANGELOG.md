@@ -16,6 +16,8 @@ and extended for QGIS 3.44 LTR and QGIS 4.
 * **Apply changes** updates the existing globe, and also the layers of the flat map (colours, graticules, halo and oceans); it is enabled as soon as the project has layers built by the plugin.
 * The graticules interval is chosen with a **slider** (2, 5, 10, 20, 30 degrees, 10 by default). The countries are always
   part of the globe, at 50m: the option was removed from the panel.
+* The graticule layers are gathered in a **Graticules sub-folder** of the Globe group, always kept below the Countries
+  layer (the countries are drawn over the graticules).
 * **One graticule layer per interval** (2, 5, 10, 20, 30 degrees): *Apply changes* only creates the layer of an interval the project does not have yet; the other intervals are hidden, not deleted.
 * The globe's projection is named *Map2Globe - <projection>* instead of "unknown CRS" (one entry, updated in place).
 * **French / English** interface with a FR / EN toggle, remembered between sessions; the generated layers follow the
