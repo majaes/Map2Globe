@@ -248,10 +248,11 @@ COUNTRY_CENTERS_FILE = "country_centers_50m.json"
 
 def source_fingerprint(path):
     """SHA-256 of a text file that does not depend on the line endings (a checkout on Windows and one on Linux do not
-    give the same bytes) nor on the trailing whitespace."""
+    give the same bytes) nor on the trailing whitespace. The value is prefixed ("sha256:"): a bare hexadecimal string
+    in the data file is taken for a secret by the secret scanner of the plugin repository."""
     with open(path, "rb") as f:
         content = f.read().replace(b"\r\n", b"\n").rstrip()
-    return hashlib.sha256(content).hexdigest()
+    return "sha256:" + hashlib.sha256(content).hexdigest()
 
 
 def load_country_centers(geojson_path, json_path=None):

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.4 - 2026-11-29
+
+* Packaging only, nothing changes for users: the fingerprint stored in the country centres file is prefixed
+  (`sha256:`) because the secret scanner of plugins.qgis.org took the bare hexadecimal string for a secret and blocked
+  version 2.1.3.
+
 ## 2.1.3 - 2026-11-29
 
 * **"Switch the map to a globe" did nothing** in an empty map in a projection that does not cover the view (for

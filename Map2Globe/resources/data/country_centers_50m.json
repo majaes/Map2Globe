@@ -1,6 +1,6 @@
 {
 "source": "ne_50m_admin_0_countries.geojson",
-"source_sha256": "020b1c1bf681a84e4862bf37211cc81d034d519001b18824470691c2ec085166",
+"source_sha256": "sha256:020b1c1bf681a84e4862bf37211cc81d034d519001b18824470691c2ec085166",
 "centers": {
 "Afghanistan": {
 "lon": 67.6885,
