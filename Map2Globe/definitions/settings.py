@@ -52,11 +52,9 @@ DEFAULT_HALO_DRAW_METHOD = HaloDrawMethod.buffered_point
 WGS84 = QgsCoordinateReferenceSystem("EPSG:4326")
 
 # Colors
-DEFAULT_BACKGROUND_COLOR = QColor(Qt.GlobalColor.black)
 DEFAULT_COUNTRIES_COLOR = QColor('#ffe9a8')
 DEFAULT_GRATICULES_COLOR = QColor(Qt.GlobalColor.gray)
 DEFAULT_HALO_COLOR = QColor('#ffffff')
-DEFAULT_HALO_LAYOUT_COLOR = QColor(Qt.GlobalColor.black)
 DEFAULT_HALO_FILL_COLOR = QColor('#a6cee3')
 _transparent = QColor(Qt.GlobalColor.black)
 _transparent.setAlpha(0)
@@ -66,6 +64,5 @@ TRANSPARENT_COLOR = _transparent
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 DEFAULT_MAX_NUMBER_OF_RESULTS = 5
 MAX_NAME_PARTS = 3
-DEFAULT_USE_NE_COUNTRIES = True
 DEFAULT_USE_NE_GRATICULES = False
 DEFAULT_USE_S2_CLOUDLESS = False

@@ -189,12 +189,25 @@ class Map2Globe:
         self.pluginIsActive = False
 
     def unload(self):
-        """Removes the plugin menu item and icon from QGIS GUI."""
+        """Removes the panel, the menu item, the toolbar and the connections of the plugin from QGIS."""
+        if self.dockwidget is not None:
+            try:
+                self.dockwidget.closingPlugin.disconnect(self.onClosePlugin)
+                self.dockwidget.languageChanged.disconnect(self.retranslate_gui)
+            except (TypeError, RuntimeError):
+                pass  # already disconnected
+            self.dockwidget.cleanup()
+            self.iface.removeDockWidget(self.dockwidget)
+            self.dockwidget.deleteLater()
+            self.dockwidget = None
+        self.pluginIsActive = False
         for action in self.actions:
-            self.iface.removePluginMenu(
-                tr(u'&Map2Globe'),
-                action)
-        del self.toolbar
+            self.iface.removePluginMenu(self.menu, action)
+            self.toolbar.removeAction(action)
+        self.actions = []
+        self.iface.mainWindow().removeToolBar(self.toolbar)
+        self.toolbar.deleteLater()
+        self.toolbar = None
         uninstall_language()
         teardown_logger(plugin_name())
 

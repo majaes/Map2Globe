@@ -54,15 +54,19 @@ class Halo:
             get_setting("haloDrawMethod", DEFAULT_HALO_DRAW_METHOD.value, str))
         proj_string = self.projection.value.proj_str(self.origin)
         # Block signals required to prevent the pop up asking about the crs change
-        self.iface.mainWindow().blockSignals(True)
-        name = self.OCEANS_LAYER_NAME if fill_color is not None else self.LAYER_NAME
-        layer = QgsVectorLayer(draw_method.value, name, "memory")
-        crs = crs_from_proj(proj_string)
-        if crs is None:
-            LOGGER.warning(tr(u"Could not create the globe's custom projection for the halo"))
-        else:
-            layer.setCrs(crs)
-        self.iface.mainWindow().blockSignals(False)
+        main_window = self.iface.mainWindow()
+        main_window.blockSignals(True)
+        try:
+            name = self.OCEANS_LAYER_NAME if fill_color is not None else self.LAYER_NAME
+            layer = QgsVectorLayer(draw_method.value, name, "memory")
+            crs = crs_from_proj(proj_string)
+            if crs is None:
+                LOGGER.warning(tr(u"Could not create the globe's custom projection for the halo"))
+            else:
+                layer.setCrs(crs)
+        finally:
+            # Whatever happens, QGIS' main window must get its signals back
+            main_window.blockSignals(False)
 
         feature = QgsFeature()
         if self.projection == Projections.AZIMUTHAL_ORTHOGRAPHIC:

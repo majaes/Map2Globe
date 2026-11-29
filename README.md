@@ -3,7 +3,7 @@ Map2Globe
 
 **Location and situation maps made easy: switch your QGIS map to a globe and back to a flat map with one click.**
 
-![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-2.1.0-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
+![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-2.1.1-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
 
 *A plugin created, designed and maintained by [ANABA MANGA](https://anbmng.com).*
 
@@ -70,7 +70,7 @@ covers the globe, the language switch, the geocoder and the plugin metadata.
 
 * **From QGIS**: Plugins > Manage and Install Plugins, search for *Map2Globe* (once published in the official plugin
   repository).
-* **From a ZIP**: download `Map2Globe-2.1.0.zip` from the [releases](releases) folder, then Plugins > Manage and Install
+* **From a ZIP**: download `Map2Globe-2.1.1.zip` from the [releases](releases) folder, then Plugins > Manage and Install
   Plugins > Install from ZIP.
 
 ## Usage
@@ -83,6 +83,12 @@ covers the globe, the language switch, the geocoder and the plugin metadata.
 
 To use the globe in a print layout, add the map with the layout's own *Add Map* tool: it shows the map drawn in the
 workspace.
+
+## Sharing a project
+
+The layers built by the plugin are saved as files. In a project that has already been saved, they are kept in a
+`Map2Globe_data` folder next to the project file: **save the project first, then build the globe**, and copy that folder
+together with the project when you move or share it. An unsaved project keeps its files in the QGIS profile.
 
 ## Optional updates
 

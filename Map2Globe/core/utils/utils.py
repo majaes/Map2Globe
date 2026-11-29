@@ -20,15 +20,19 @@
 #  You should have received a copy of the GNU General Public License
 #  along with Map2Globe.  If not, see <https://www.gnu.org/licenses/>.
 
+import math
 import os
+import re
 import shutil
 import tempfile
+import time
 import uuid
 
 from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry, QgsProject, QgsRectangle,
                        QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from ...definitions.settings import WGS84
+from ...qgis_plugin_tools.tools.i18n import tr
 
 
 def crs_from_proj(proj_string):
@@ -48,14 +52,48 @@ def crs_from_proj(proj_string):
     return crs
 
 
-def data_dir():
-    """Folder (in the QGIS profile, outside the plugin folder) where the plugin keeps the data files of its layers."""
+DATA_FOLDER_NAME = "Map2Globe_data"
+
+
+def data_dir(project_aware=False):
+    """Folder where the plugin keeps the data files of its layers.
+
+    By default it is in the QGIS profile, outside the plugin folder. With `project_aware`, a project that was
+    already saved gets its own `Map2Globe_data` folder next to it, so that the project can be moved or shared with
+    its data (QGIS stores relative paths). An unsaved project, or a folder that can't be written, falls back to
+    the profile.
+    """
+    if project_aware:
+        project_folder = QgsProject.instance().absolutePath()
+        if project_folder:
+            root = os.path.join(project_folder, DATA_FOLDER_NAME)
+            try:
+                os.makedirs(root, exist_ok=True)
+                if os.access(root, os.W_OK):
+                    return root
+            except OSError:
+                pass
     try:
-        root = os.path.join(QgsApplication.qgisSettingsDirPath(), "Map2Globe_data")
+        root = os.path.join(QgsApplication.qgisSettingsDirPath(), DATA_FOLDER_NAME)
     except Exception:
-        root = os.path.join(tempfile.gettempdir(), "Map2Globe_data")
+        root = os.path.join(tempfile.gettempdir(), DATA_FOLDER_NAME)
     os.makedirs(root, exist_ok=True)
     return root
+
+
+def parse_lon_lat(text):
+    """{'lon': .., 'lat': ..} from "longitude, latitude" in decimal degrees. Raises ValueError with a readable
+    message if the text is not two finite numbers, or is out of range."""
+    parts = [part.strip() for part in re.split(r"[;,]", text) if part.strip()]
+    if len(parts) != 2:
+        raise ValueError(tr(u"Enter two numbers: longitude, latitude"))
+    try:
+        lon, lat = float(parts[0]), float(parts[1])
+    except ValueError:
+        raise ValueError(tr(u"Enter two numbers: longitude, latitude"))
+    if not (math.isfinite(lon) and math.isfinite(lat)) or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+        raise ValueError(tr(u"Longitude must be between -180 and 180, latitude between -90 and 90"))
+    return {'lon': lon, 'lat': lat}
 
 
 def _no_error(error):
@@ -74,13 +112,14 @@ def persist_layer(layer, file_stem, name=None):
     """
     name = name or layer.name()
     try:
-        path = os.path.join(data_dir(), file_stem + ".gpkg")
+        root = data_dir(project_aware=True)
+        path = os.path.join(root, file_stem + ".gpkg")
         try:
             for suffix in ("", "-wal", "-shm"):
                 if os.path.exists(path + suffix):
                     os.remove(path + suffix)
         except OSError:
-            path = os.path.join(data_dir(), "{}_{}.gpkg".format(file_stem, uuid.uuid4().hex[:8]))
+            path = os.path.join(root, "{}_{}.gpkg".format(file_stem, uuid.uuid4().hex[:8]))
 
         options = QgsVectorFileWriter.SaveVectorOptions()
         options.driverName = "GPKG"
@@ -96,12 +135,39 @@ def persist_layer(layer, file_stem, name=None):
         # The CRS read back from the file can differ from the one that was written (e.g. matched to another
         # registered user CRS): the geometries were written in the original one, so enforce it.
         saved.setCrs(layer.crs())
+        remove_stale_files(root, file_stem, path)
         return saved
     except Exception:  # never let a saving problem prevent the globe from being built
         return layer
 
 
-def local_data_copy(source_path):
+def remove_stale_files(root, file_stem, keep_path, max_age_days=14):
+    """Delete the leftovers of earlier builds: `<stem>_<8 hex>.gpkg` files that no layer of the project uses and that
+    are older than `max_age_days` days (a locked file is replaced by a new one at each build, they pile up)."""
+    def normal(path):
+        return os.path.normcase(os.path.normpath(path))
+
+    in_use = {normal(layer.source().split("|")[0]) for layer in QgsProject.instance().mapLayers().values()}
+    pattern = re.compile(re.escape(file_stem) + r"_[0-9a-f]{8}\.gpkg")
+    limit = time.time() - max_age_days * 86400
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return
+    for name in names:
+        path = os.path.join(root, name)
+        if not pattern.fullmatch(name) or normal(path) in in_use or normal(path) == normal(keep_path):
+            continue
+        try:
+            if os.path.getmtime(path) < limit:
+                for suffix in ("", "-wal", "-shm"):
+                    if os.path.exists(path + suffix):
+                        os.remove(path + suffix)
+        except OSError:
+            pass  # still locked: the next build tries again
+
+
+def local_data_copy(source_path, project_aware=False):
     """Return a copy of a bundled data file stored *outside* the plugin folder.
 
     Layers read their file for as long as they are in the project. If they read it straight from the
@@ -110,7 +176,7 @@ def local_data_copy(source_path):
     made, the original path is returned so the plugin keeps working.
     """
     try:
-        root = data_dir()
+        root = data_dir(project_aware)
         target = os.path.join(root, os.path.basename(source_path))
         src_stat = os.stat(source_path)
         if (not os.path.exists(target) or os.path.getsize(target) != src_stat.st_size

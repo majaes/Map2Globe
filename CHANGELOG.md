@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.1 - 2026-11-29
+
+Fixes after a full audit of the code.
+
+* **Clean unload**: disabling or reloading the plugin now removes the panel, the toolbar and the panel's connections to the
+  project (an old panel could keep answering to the project's signals).
+* **Wrong centre refused**: coordinates must be two finite numbers (longitude -180..180, latitude -90..90); a single
+  number or `nan` used to raise an error. When the centre can't be read, nothing is built or changed (the globe used to
+  be built around the previous centre without saying so).
+* The QGIS main window can no longer be left with blocked signals if the halo creation fails.
+* A project with several *Globe* groups no longer gets a new group at each access.
+* **Data files next to a saved project**: in a saved project the layers' files are kept in a `Map2Globe_data` folder
+  beside it, so the project can be moved or shared with that folder. An unsaved project still uses the QGIS profile.
+* Leftover data files of earlier builds (older than 14 days and used by no layer) are removed.
+* Clean-up: unused imports and constants removed, a parameter name fixed.
+
 ## 2.1.0 - 2026-11-29
 
 * New **Support Map2Globe** button at the bottom of the panel. It is inactive for now: it will open the donation page once

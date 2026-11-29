@@ -63,6 +63,9 @@ FR = {
         "Met à jour les couches de la carte plate (couleurs, graticules, halo et océans)",
     "Support Map2Globe": "Soutenir Map2Globe",
     "Coming soon: support the development of Map2Globe": "Bientôt : soutenir le développement de Map2Globe",
+    "Enter two numbers: longitude, latitude": "Saisissez deux nombres : longitude, latitude",
+    "Longitude must be between -180 and 180, latitude between -90 and 90":
+        "La longitude doit être comprise entre -180 et 180, la latitude entre -90 et 90",
     # --- Updates (optional) ---
     "Check for updates published on anbmng.com (optional)":
         "Rechercher les mises à jour publiées sur anbmng.com (facultatif)",

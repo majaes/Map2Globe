@@ -32,12 +32,12 @@ from ..core.globe import Globe
 from ..core.utils.geocoder import Geocoder
 from ..core.utils import updates
 from ..core.utils.utils import (transform_to_wgs84, get_map_center_coordinates,
-                                load_name_centers, local_data_copy)
+                                load_name_centers, local_data_copy, parse_lon_lat)
 from ..definitions.language import current_language, set_language
 from ..definitions.projections import Projections
 from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NUMBER_OF_RESULTS,
                                     DEFAULT_USE_NE_GRATICULES, DEFAULT_USE_S2_CLOUDLESS, DEFAULT_ORIGIN,
-                                    DEFAULT_BACKGROUND_COLOR, DEFAULT_HALO_COLOR, DEFAULT_HALO_FILL_COLOR,
+                                    DEFAULT_HALO_COLOR, DEFAULT_HALO_FILL_COLOR,
                                     DEFAULT_COUNTRIES_COLOR,
                                     DEFAULT_GRATICULES_COLOR)
 from ..qgis_plugin_tools.tools.custom_logging import bar_msg
@@ -55,12 +55,17 @@ class CanvasResizeWatcher(QObject):
 
     def __init__(self, canvas, was_fitted, refit, parent=None):
         super().__init__(parent)
+        self._canvas = canvas
         self._was_fitted = was_fitted
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(200)
         self._timer.timeout.connect(refit)
         canvas.installEventFilter(self)
+
+    def stop(self):
+        self._timer.stop()
+        self._canvas.removeEventFilter(self)
 
     def eventFilter(self, watched, event):
         # The filter sees the event before the canvas handles it: the extent is still the one before the resize
@@ -125,24 +130,40 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         self.old_coordinates = DEFAULT_ORIGIN
         self.old_projection = Projections.proj_from_id(self.comboBoxProjections.currentText())
 
-        # connections
+        # connections to the project, remembered so that cleanup() can undo them when the plugin is unloaded
+        self._project_connections = []
         # keep "Apply changes" in sync with the existence of a globe
         for signal in (self.qgis_instance.layerTreeRoot().addedChildren,
                        self.qgis_instance.layerTreeRoot().removedChildren,
                        self.qgis_instance.layerTreeRoot().visibilityChanged,
                        self.qgis_instance.cleared, self.qgis_instance.readProject,
                        self.qgis_instance.crsChanged):
-            signal.connect(self.update_buttons_state)
+            self._connect_to_project(signal, self.update_buttons_state)
         self.comboBoxProjections.currentTextChanged.connect(self.projection_changed)
         # Whatever way the map becomes flat (our button, the CRS selector, another project), the disc-shaped
         # Halo / Oceans layers must not stay visible: they are deformed outside the globe's projection.
-        self.qgis_instance.crsChanged.connect(self.hide_globe_layers_on_flat_map)
-        self.qgis_instance.readProject.connect(self.hide_globe_layers_on_flat_map)
+        self._connect_to_project(self.qgis_instance.crsChanged, self.hide_globe_layers_on_flat_map)
+        self._connect_to_project(self.qgis_instance.readProject, self.hide_globe_layers_on_flat_map)
 
         self.update_buttons_state()
         self.is_initializing = False
         self.resize_watcher = CanvasResizeWatcher(iface.mapCanvas(), self.globe_is_fully_in_view,
                                                   self.refit_globe, self)
+
+    def _connect_to_project(self, signal, slot):
+        signal.connect(slot)
+        self._project_connections.append((signal, slot))
+
+    def cleanup(self):
+        """Disconnect the panel from the project and the canvas (the plugin is unloaded or reloaded): otherwise the
+        old panel keeps answering to the signals of the project after it is gone."""
+        for signal, slot in self._project_connections:
+            try:
+                signal.disconnect(slot)
+            except (TypeError, RuntimeError):
+                pass
+        self._project_connections = []
+        self.resize_watcher.stop()
 
     def setup_language_buttons(self):
         """FR / EN toggle at the top of the panel."""
@@ -388,7 +409,10 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         if self.is_initializing:
             return
         if Globe.exists_in_map():
-            self.update_map_globe()
+            coordinates = self.calculate_origin_coordinates()
+            if coordinates is None:
+                return  # the message says why: nothing is changed
+            self.update_map_globe(coordinates)
         elif Globe.has_plugin_layers():
             self.update_flat_map()
         else:
@@ -402,17 +426,16 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             self.globe.show_flat_map()
         self.update_buttons_state()
 
-    def update_map_globe(self):
+    def update_map_globe(self, coordinates):
         self.is_building = True
         try:
-            self._update_map_globe()
+            self._update_map_globe(coordinates)
         finally:
             self.is_building = False
 
-    def _update_map_globe(self):
+    def _update_map_globe(self, coordinates):
         self.globe.suspend_auto_crs_setup()
-        coordinates = self.calculate_origin_coordinates()
-        if coordinates is not None and coordinates != self.old_coordinates:
+        if coordinates != self.old_coordinates:
             self.old_coordinates = coordinates
             self.globe.set_origin(coordinates)
         projection = Projections.proj_from_id(self.comboBoxProjections.currentText())
@@ -438,19 +461,22 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     @pyqtSlot()
     def on_pushButtonRun_clicked(self):
+        coordinates = self.calculate_origin_coordinates()
+        if coordinates is None:
+            return  # the message says why: no globe is built around a wrong centre
         self.is_building = True
         try:
-            self._build_globe()
+            self._build_globe(coordinates)
         finally:
             self.is_building = False
         self.update_buttons_state()
 
-    def _build_globe(self):
+    def _build_globe(self, coordinates):
         self.globe.suspend_auto_crs_setup()
         self.globe.remember_flat_state()
         self.load_data_to_globe()
-        self.old_coordinates = self.calculate_origin_coordinates()
-        self.globe.set_origin(self.old_coordinates)
+        self.old_coordinates = coordinates
+        self.globe.set_origin(coordinates)
         self.old_projection = Projections.proj_from_id(self.comboBoxProjections.currentText())
         self.globe.set_projection(self.old_projection)
         self.globe.change_project_projection()
@@ -559,7 +585,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
             self.listWidgetGeocodingResults.currentItem() is not None):
             geolocation = self.listWidgetGeocodingResults.currentItem().text()
             coordinates = self.geolocations.get(geolocation, None)
-            coordinates = {'lon': coordinates[0], 'lat': coordinates[1]}
+            coordinates = None if coordinates is None else {'lon': coordinates[0], 'lat': coordinates[1]}
 
         return coordinates
 
@@ -567,8 +593,7 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         coordinates = None
         try:
             if self.radioButtonCoordinates.isChecked():
-                coordinates = tuple(map(lambda c: float(c.strip()), self.lineEditLonLat.text().split(',')))
-                coordinates = {'lon': coordinates[0], 'lat': coordinates[1]}
+                coordinates = parse_lon_lat(self.lineEditLonLat.text())
 
             elif self.radioButtonGeocoding.isChecked():
                 coordinates = self.get_geocoded_coordinates()

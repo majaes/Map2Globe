@@ -25,7 +25,7 @@ import os
 
 from qgis.PyQt.QtCore import QTimer
 from qgis.core import (QgsApplication, QgsProject, QgsCoordinateReferenceSystem, Qgis, QgsRasterLayer, QgsVectorLayer,
-                       QgsMapSettings, QgsRectangle, QgsFeature, QgsGeometry, QgsPointXY, QgsFillSymbol,
+                       QgsMapSettings, QgsRectangle, QgsFeature, QgsGeometry, QgsPointXY,
                        QgsLayerTree, QgsLayerTreeGroup)
 
 from .graticules import Graticules
@@ -61,12 +61,9 @@ class Globe:
     def group(self):
         root = self.qgis_instance.layerTreeRoot()
         group_names = all_names(u'Globe')
-        groups = tuple(filter(lambda g: g.name() in group_names,
-                              filter(root.isGroup, root.children())))
-        if len(groups) == 1:
-            return groups[0]
-        else:
-            return root.addGroup(Globe.GROUP_NAME)
+        groups = [g for g in root.children() if root.isGroup(g) and g.name() in group_names]
+        # Never add a group when one exists (several of them: the first one is used)
+        return groups[0] if groups else root.addGroup(Globe.GROUP_NAME)
 
     # Layer names the plugin itself creates and is therefore safe to delete/recreate.
     # Layers manually added to the group by the user (e.g. their own basemap) are left untouched.
@@ -158,7 +155,7 @@ class Globe:
                 root.findLayer(layer_id).setItemVisibilityChecked(state)
 
     def load_data(self, load_s2, load_countries, load_graticules, countries_color, graticules_color,
-                  counties_res, graticules_res):
+                  countries_res, graticules_res):
         s2_cloudless_layer_name = tr(u'S2 Cloudless 2018')
         if load_s2 and not Globe.layers_named(u'S2 Cloudless 2018'):
             s2_layer = QgsRasterLayer(S2CLOUDLESS_WMTS_URL, s2_cloudless_layer_name, "wms")
@@ -173,7 +170,7 @@ class Globe:
                 layer.renderer().symbol().setColor(countries_color)
 
             ne_data[u'Countries'] = (
-                'ne_{}_admin_0_countries.geojson'.format(counties_res), lambda l: style_countries(l))
+                'ne_{}_admin_0_countries.geojson'.format(countries_res), lambda l: style_countries(l))
 
         if len(ne_data):
             self.load_natural_earth_data(ne_data)
@@ -290,8 +287,9 @@ class Globe:
             source, styling_method = data
             source_path = os.path.join(root, source)
             if connection_type == LayerConnectionType.local:
-                # Don't let layers lock files inside the plugin folder (breaks upgrades on Windows)
-                source_path = local_data_copy(source_path)
+                # Don't let layers lock files inside the plugin folder (breaks upgrades on Windows). A saved project
+                # keeps its copy next to it, so that the project can be moved with its data.
+                source_path = local_data_copy(source_path, project_aware=True)
             # The layer may carry another language's name (older version, project from another language)
             existing = Globe.layers_named(msgid)
             layer = existing[0] if existing else None
@@ -304,7 +302,8 @@ class Globe:
                     self.qgis_instance.removeMapLayer(layer.id())
                 layer = QgsVectorLayer(source_path, name, "ogr")
                 if not layer.isValid():
-                    layer = QgsVectorLayer(local_data_copy(os.path.join(LOCAL_DATA_DIR, source)), name, "ogr")
+                    layer = QgsVectorLayer(local_data_copy(os.path.join(LOCAL_DATA_DIR, source), project_aware=True),
+                                           name, "ogr")
                 if not layer.isValid():
                     self.iface.messageBar().pushMessage(
                         tr(u"Could not load Natural Earth layer '{}'", name),
