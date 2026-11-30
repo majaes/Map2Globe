@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.6 - 2026-11-30
+
+* **Menu**: Map2Globe is now directly in the *Plugins* menu (*Plugins > Map2Globe*). It used to open a "Map2Globe"
+  sub-menu that held a single entry, which looked like a menu with options. The toolbar button keeps its
+  "Build Globe view" tooltip.
+
 ## 2.1.5 - 2026-11-29
 
 * Code only, nothing changes for users: the Qt 6 compatibility check of plugins.qgis.org reported 17 enumerations

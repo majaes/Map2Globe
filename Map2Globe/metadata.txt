@@ -7,7 +7,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Made for location and situation maps: switch your QGIS map to a globe (azimuthal orthographic projection) and back to a flat map with one click.
-version=2.1.5
+version=2.1.6
 author=ANABA MANGA
 email=majaesabana@gmail.com
 
@@ -21,7 +21,8 @@ homepage=https://github.com/majaes/Map2Globe
 # Recommended items:
 
 hasProcessingProvider=no
-changelog=2.1.5 - Qt 6 compatibility check of the plugin repository: fully qualified enumerations (no change for users)
+changelog=2.1.6 - The plugin is now directly in the Plugins menu (Plugins > Map2Globe) instead of a sub-menu holding a single entry
+    2.1.5 - Qt 6 compatibility check of the plugin repository: fully qualified enumerations (no change for users)
     2.1.4 - Internal data file reworded so that the plugin repository security scan accepts it (no change for users)
     2.1.3 - The globe can be built again from an empty map in a UTM zone (the current view could not be located and the button did nothing)
     2.1.2 - Switching to the flat map no longer draws the world in huge triangles when the project was in a UTM zone or another small-area projection (the flat map is then shown in WGS 84)

@@ -3,7 +3,7 @@ Map2Globe
 
 **Location and situation maps made easy: switch your QGIS map to a globe and back to a flat map with one click.**
 
-![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-2.1.5-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
+![QGIS Plugin](https://img.shields.io/badge/QGIS-Plugin-589632?logo=qgis&logoColor=white) ![version](https://img.shields.io/badge/version-2.1.6-0f6fb5) ![QGIS 3.44+](https://img.shields.io/badge/QGIS-3.44%20LTR%20%7C%204.x-589632) ![Qt 5 and 6](https://img.shields.io/badge/Qt-5%20%7C%206-41cd52?logo=qt&logoColor=white) ![license](https://img.shields.io/badge/license-GPLv2%2B-e07b39) ![languages](https://img.shields.io/badge/interface-FR%20%2F%20EN-555)
 
 *A plugin created, designed and maintained by [ANABA MANGA](https://anbmng.com).*
 
@@ -33,7 +33,7 @@ The panel on a flat map, before the switch:
 
 ![The Map2Globe panel on a flat map](docs/images/panel-flat-map.png)
 
-The globe, and the menu that opens the panel (*Plugins > Map2Globe > Build Globe view*):
+The globe, and the menu that opens the panel (*Plugins > Map2Globe*):
 
 ![The globe built by Map2Globe and the Plugins menu](docs/images/globe-and-menu.png)
 
@@ -70,7 +70,7 @@ covers the globe, the language switch, the geocoder and the plugin metadata.
 
 * **From QGIS**: Plugins > Manage and Install Plugins, search for *Map2Globe* (once published in the official plugin
   repository).
-* **From a ZIP**: download `Map2Globe-2.1.5.zip` from the [releases](releases) folder, then Plugins > Manage and Install
+* **From a ZIP**: download `Map2Globe-2.1.6.zip` from the [releases](releases) folder, then Plugins > Manage and Install
   Plugins > Install from ZIP.
 
 ## Usage

@@ -53,7 +53,6 @@ class Map2Globe:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = tr(u'&Map2Globe')
         self.toolbar = self.iface.addToolBar(u'Map2Globe')
         self.toolbar.setObjectName(u'Map2Globe')
 
@@ -144,9 +143,9 @@ class Map2Globe:
             self.toolbar.addAction(action)
 
         if add_to_menu:
-            self.iface.addPluginToMenu(
-                self.menu,
-                action)
+            # Directly in the Plugins menu: addPluginToMenu() would create a "Map2Globe" sub-menu holding this single
+            # entry, which looks like a menu with options
+            self.iface.pluginMenu().addAction(action)
 
         self.actions.append(action)
 
@@ -156,23 +155,20 @@ class Map2Globe:
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
 
         # noinspection PyTypeChecker
-        self.add_action(
+        action = self.add_action(
             resources_path('icon.png'),
-            text=tr(u'Build Globe view'),
+            text=u'Map2Globe',
             callback=self.run,
             parent=self.iface.mainWindow())
+        action.setToolTip(tr(u'Build Globe view'))
 
         # will be set False in run()
         self.first_start = True
 
     def retranslate_gui(self):
-        """The language was switched in the panel: update the toolbar button and the menu entry."""
+        """The language was switched in the panel: update the tooltip of the toolbar button and of the menu entry."""
         for action in self.actions:
-            action.setText(tr(u'Build Globe view'))
-            self.iface.removePluginMenu(self.menu, action)
-        self.menu = tr(u'&Map2Globe')
-        for action in self.actions:
-            self.iface.addPluginToMenu(self.menu, action)
+            action.setToolTip(tr(u'Build Globe view'))
 
     def onClosePlugin(self):
         """Cleanup necessary items here when plugin dockwidget is closed"""
@@ -202,7 +198,7 @@ class Map2Globe:
             self.dockwidget = None
         self.pluginIsActive = False
         for action in self.actions:
-            self.iface.removePluginMenu(self.menu, action)
+            self.iface.pluginMenu().removeAction(action)
             self.toolbar.removeAction(action)
         self.actions = []
         self.iface.mainWindow().removeToolBar(self.toolbar)
