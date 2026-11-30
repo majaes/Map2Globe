@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
 """Plugin language (French / English) that can be switched while QGIS is running."""
 
+from contextlib import contextmanager
+
 from qgis.PyQt.QtCore import QCoreApplication
 
 from .translations import TRANSLATIONS, DictTranslator
-from ..qgis_plugin_tools.tools.i18n import tr
 from ..qgis_plugin_tools.tools.settings import get_setting, set_setting
 
 LANGUAGES = ("fr", "en")
 SETTING_KEY = "language"
 
-_state = {"code": None, "translator": None}
+_state = {"code": None}
 
 
 def default_language(locale):
@@ -28,23 +29,41 @@ def current_language():
     return _state["code"] or "en"
 
 
-def uninstall_language():
-    """Remove the plugin's translator (on plugin unload)."""
-    translator = _state["translator"]
-    if translator is not None:
+def tr(text, *args, context="@default"):
+    """The plugin's text in the current language (`args` are used to format it).
+
+    A plain dictionary look-up: no Qt translator is installed for it. A Python QTranslator is application wide, so QGIS
+    and every other plugin would send each of their texts to it, and a text that is not valid UTF-8 (the accent of a
+    file path in an 8-bit encoding, for instance) raised an error without a trace each time a project was opened.
+    """
+    return TRANSLATIONS.get(_state["code"], {}).get(text, text).format(*args)
+
+
+@contextmanager
+def ui_translation():
+    """Translate the texts of the panel's .ui file: the generated setupUi() / retranslateUi() ask Qt for them, so a
+    translator is installed for the time they take, and removed straight after (see tr())."""
+    translations = TRANSLATIONS.get(_state["code"])
+    if not translations:  # English: the source language
+        yield
+        return
+    translator = DictTranslator(translations)
+    QCoreApplication.installTranslator(translator)
+    try:
+        yield
+    finally:
         QCoreApplication.removeTranslator(translator)
-    _state["translator"] = None
+
+
+def uninstall_language():
+    """Forget the language (on plugin unload). No translator stays installed, see tr()."""
+    _state["code"] = None
 
 
 def set_language(code, remember=True):
     """Switch the plugin to `code` ("fr" or "en"); `remember` stores the choice for the next sessions."""
     if code not in LANGUAGES:
         raise ValueError("unknown language: {}".format(code))
-    uninstall_language()
-    if code in TRANSLATIONS:  # English is the source language: nothing to install
-        # A reference is kept in _state: a garbage collected translator silently stops working
-        _state["translator"] = DictTranslator(TRANSLATIONS[code])
-        QCoreApplication.installTranslator(_state["translator"])
     _state["code"] = code
     if remember:
         set_setting(SETTING_KEY, code)

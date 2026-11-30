@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 import os
 
-from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 from qgis.core import QgsFeature, QgsGeometry, QgsProject, QgsVectorLayer
 
 from ..core.globe import Globe
 from ..core.utils.utils import crs_from_proj, data_dir, persist_layer
-from ..definitions.translations import TRANSLATIONS, DictTranslator
-from ..qgis_plugin_tools.tools.i18n import tr
+from ..definitions.language import set_language, tr
 
 ORTHO = "+proj=ortho +lat_0=42.5 +lon_0=0.5 +x_0=0 +y_0=0 +a=6370997 +b=6370997 +units=m +no_defs +type=crs"
 
@@ -66,15 +64,14 @@ def test_rebuilding_replaces_the_layer_and_keeps_it_persistent(globe):
 
 
 def test_countries_layer_is_called_pays_in_french():
-    translator = DictTranslator(TRANSLATIONS["fr"])
-    QCoreApplication.installTranslator(translator)
+    set_language("fr", remember=False)
     try:
         assert tr(u'Countries') == "Pays"
         assert tr(u'Halo') == "Halo" and tr(u'Oceans') == "Océans"  # the layer names are translated too
         names = Globe.managed_layer_names()
         assert "Pays" in names and "Countries" in names  # old projects keep working
     finally:
-        QCoreApplication.removeTranslator(translator)
+        set_language("en", remember=False)
 
 
 def test_refresh_legend_without_a_layer_tree_view_is_harmless(globe):

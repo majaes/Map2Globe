@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.8 - 2026-11-30
+
+* **Error when opening a project** (*UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 ... unexpected end of
+  data*, with no stack trace): with the interface in French, the plugin installed a Python translator for the whole of
+  QGIS. QGIS sent it every text it translates, and a text with an 8-bit accent (the path of a layer, for instance) is
+  not valid UTF-8, so the conversion failed each time a project was opened. The plugin's texts now come from a plain
+  dictionary, and the translator for the panel's `.ui` file is installed only while the panel is built or retranslated.
+  Nothing changes in what is displayed.
+
 ## 2.1.7 - 2026-11-30
 
 * **Uninstalling the plugin failed on Windows** ("Failed to remove the directory ... plugins/Map2Globe"): the plugin's

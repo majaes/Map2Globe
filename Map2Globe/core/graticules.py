@@ -24,7 +24,7 @@ from qgis.core import (QgsProcessingFeedback, QgsVectorLayer, QgsFillSymbol,
 from .utils.utils import persist_layer
 from ..definitions.language import TrAttr
 from ..definitions.settings import WGS84
-from ..qgis_plugin_tools.tools.i18n import tr
+from ..definitions.language import tr
 
 '''
 alg:

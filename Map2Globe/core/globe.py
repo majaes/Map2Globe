@@ -40,7 +40,7 @@ from ..definitions.settings import (LayerConnectionType, S2CLOUDLESS_WMTS_URL, L
                                     DEFAULT_ORIGIN, DEFAULT_HALO_FILL_COLOR, DEFAULT_HALO_COLOR, HaloDrawMethod,
                                     WGS84)
 from ..qgis_plugin_tools.tools.custom_logging import bar_msg
-from ..qgis_plugin_tools.tools.i18n import tr
+from ..definitions.language import tr
 from ..qgis_plugin_tools.tools.resources import plugin_name
 from ..qgis_plugin_tools.tools.settings import get_setting
 

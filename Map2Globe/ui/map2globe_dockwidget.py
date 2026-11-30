@@ -33,7 +33,7 @@ from ..core.utils.geocoder import Geocoder
 from ..core.utils import updates
 from ..core.utils.utils import (transform_to_wgs84, get_map_center_coordinates,
                                 load_country_centers, parse_lon_lat)
-from ..definitions.language import current_language, set_language
+from ..definitions.language import current_language, set_language, tr, ui_translation
 from ..definitions.projections import Projections
 from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NUMBER_OF_RESULTS,
                                     DEFAULT_USE_NE_GRATICULES, DEFAULT_USE_S2_CLOUDLESS, DEFAULT_ORIGIN,
@@ -41,7 +41,6 @@ from ..definitions.settings import (LOCAL_DATA_DIR, EARTH_RADIUS, DEFAULT_MAX_NU
                                     DEFAULT_COUNTRIES_COLOR,
                                     DEFAULT_GRATICULES_COLOR)
 from ..qgis_plugin_tools.tools.custom_logging import bar_msg
-from ..qgis_plugin_tools.tools.i18n import tr
 from ..qgis_plugin_tools.tools.resources import load_ui, plugin_name
 from ..qgis_plugin_tools.tools.settings import get_setting, set_setting
 from ..qgis_plugin_tools.tools.version import proj_version
@@ -90,7 +89,8 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         # self.<objectname>, and you can use autoconnect slots - see
         # http://doc.qt.io/qt-5/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
-        self.setupUi(self)
+        with ui_translation():
+            self.setupUi(self)
 
         self.make_panel_compact()
         self.setup_language_buttons()
@@ -193,7 +193,8 @@ class Map2GlobeDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def retranslate(self):
         """Apply the current language to everything: the panel, the credits and the layers already built."""
-        self.retranslateUi(self)
+        with ui_translation():
+            self.retranslateUi(self)
         self.update_name_placeholder()
         self.update_placeholders()
         self.update_tooltips()

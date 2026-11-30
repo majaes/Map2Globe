@@ -34,7 +34,7 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCo
                        QgsGeometry, QgsProject, QgsRectangle, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from ...definitions.settings import WGS84
-from ...qgis_plugin_tools.tools.i18n import tr
+from ...definitions.language import tr
 
 
 def crs_from_proj(proj_string):

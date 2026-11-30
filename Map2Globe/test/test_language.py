@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import pytest
+from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 from qgis.core import QgsProject
 
@@ -7,10 +8,9 @@ from ..core.globe import Globe
 from ..core.graticules import Graticules
 from ..core.halo import Halo
 from ..definitions import language
-from ..definitions.language import all_names, current_language, default_language, set_language
+from ..definitions.language import all_names, current_language, default_language, set_language, tr, ui_translation
 from ..definitions.projections import Projections
 from ..definitions.translations import DictTranslator, FR
-from ..qgis_plugin_tools.tools.i18n import tr
 
 
 @pytest.fixture(autouse=True)
@@ -106,3 +106,42 @@ def test_removing_the_halo_works_in_any_language(globe):
     set_language("fr", remember=False)  # layers are still named in English
     globe.remove_halo()
     assert not QgsProject.instance().mapLayers()
+
+
+def test_french_installs_no_application_wide_translator():
+    """A Python QTranslator is application wide: QGIS and the other plugins would send all their texts to it."""
+    set_language("fr", remember=False)
+    assert tr(u"Countries") == "Pays"
+    assert QCoreApplication.translate("@default", "Countries") == "Countries"
+    assert QCoreApplication.translate("Map2GlobeDockWidgetBase", "Layer") == "Layer"
+
+
+def test_the_translator_for_the_ui_file_only_lives_while_the_ui_is_translated():
+    set_language("fr", remember=False)
+    with ui_translation():
+        assert QCoreApplication.translate("Map2GlobeDockWidgetBase", "Layer") == "Couche"
+    assert QCoreApplication.translate("Map2GlobeDockWidgetBase", "Layer") == "Layer"
+    set_language("en", remember=False)
+    with ui_translation():  # English: nothing to install
+        assert QCoreApplication.translate("Map2GlobeDockWidgetBase", "Layer") == "Layer"
+
+
+def test_tr_formats_its_arguments_in_both_languages():
+    assert tr(u"The previous projection ({}) only suits a small area: the world map is shown in WGS 84. "
+              u"Choose another projection in the project settings to change it.", "EPSG:32632").startswith(
+        "The previous projection (EPSG:32632)")
+    set_language("fr", remember=False)
+    assert tr(u"The previous projection ({}) only suits a small area: the world map is shown in WGS 84. "
+              u"Choose another projection in the project settings to change it.", "EPSG:32632").startswith(
+        "La projection pr")
+
+
+def test_a_text_that_is_not_utf8_does_not_raise_while_french_is_on(monkeypatch):
+    """QGIS can translate a text with an 8-bit accent (a path, 0xe9): sent to a Python QTranslator it raised
+    "UnicodeDecodeError ... unexpected end of data" without a trace each time a project was opened."""
+    import sys
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, value, tb: errors.append(value))
+    set_language("fr", remember=False)
+    QCoreApplication.translate(b"QgisApp", b"F:/T" + bytes([0xe9]))
+    assert errors == []

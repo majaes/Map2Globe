@@ -20,7 +20,7 @@
 from enum import Enum
 from typing import Tuple
 
-from ..qgis_plugin_tools.tools.i18n import tr
+from .language import tr
 
 
 class Projection:

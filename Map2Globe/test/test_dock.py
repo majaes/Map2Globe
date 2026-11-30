@@ -191,3 +191,14 @@ def test_a_layer_outside_its_projection_area_builds_nothing(dock):
     dock.radioButtonLayer.setChecked(True)
     dock.pushButtonRun.click()  # a message, no exception, no globe
     assert not Globe.has_plugin_layers()
+
+
+def test_the_panel_texts_follow_the_language_without_a_global_translator(dock):
+    """The texts of the .ui file are translated although no translator stays installed."""
+    from ..definitions.translations import FR
+    english = dock.checkBoxGraticules.text()
+    assert english in FR, english
+    dock.on_language_selected("fr")
+    assert dock.checkBoxGraticules.text() == FR[english]
+    dock.on_language_selected("en")
+    assert dock.checkBoxGraticules.text() == english

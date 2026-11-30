@@ -25,8 +25,8 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
 from .qgis_plugin_tools.tools.custom_logging import setup_logger, teardown_logger
-from .definitions.language import set_language, stored_language, uninstall_language
-from .qgis_plugin_tools.tools.i18n import setup_translation, tr
+from .definitions.language import set_language, stored_language, tr, uninstall_language
+from .qgis_plugin_tools.tools.i18n import setup_translation
 from .qgis_plugin_tools.tools.resources import plugin_name, resources_path
 from .ui.map2globe_dockwidget import Map2GlobeDockWidget
 

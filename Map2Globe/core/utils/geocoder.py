@@ -28,7 +28,7 @@ from qgis.PyQt.QtCore import QTimer, QUrl, QUrlQuery
 from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply, QNetworkAccessManager
 
 from ...definitions.settings import NOMINATIM_URL, MAX_NAME_PARTS
-from ...qgis_plugin_tools.tools.i18n import tr
+from ...definitions.language import tr
 from ...qgis_plugin_tools.tools.resources import plugin_name
 
 LOGGER = logging.getLogger(plugin_name())
