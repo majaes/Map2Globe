@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.7 - 2026-11-30
+
+* **Uninstalling the plugin failed on Windows** ("Failed to remove the directory ... plugins/Map2Globe"): the plugin's
+  log file stayed open after the plugin was unloaded, so QGIS could not delete the folder (it removed everything
+  else). The log handlers are now closed when the plugin is unloaded. If you already got this error, close QGIS,
+  delete the remaining `Map2Globe` folder of your profile's `python/plugins` folder, then install the new version.
+
 ## 2.1.6 - 2026-11-30
 
 * **Menu**: Map2Globe is now directly in the *Plugins* menu (*Plugins > Map2Globe*). It used to open a "Map2Globe"

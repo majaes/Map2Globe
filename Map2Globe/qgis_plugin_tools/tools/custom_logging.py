@@ -366,10 +366,14 @@ def setup_task_logger(logger_name: str) -> logging.Logger:
 
 
 def teardown_logger(logger_name: str) -> None:
-    """Remove all handlers from the logger
+    """Remove all handlers from the logger and close them
+
+    Closing matters on Windows: a log file that stays open prevents QGIS from deleting the plugin's folder when the
+    plugin is uninstalled or updated ("Failed to remove the directory").
 
     :param logger_name: The logger name that we want to tear down.
     """
     logger = logging.getLogger(logger_name)
     for handler in logger.handlers[:]:
         logger.removeHandler(handler)
+        handler.close()
