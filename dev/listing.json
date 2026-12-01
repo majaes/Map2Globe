@@ -1,0 +1,88 @@
+{
+  "tagline": {
+    "en": "Globe view for location and situation maps",
+    "fr": "Vue globe pour cartes de localisation"
+  },
+  "description": {
+    "en": {
+      "intro": [
+        "Map2Globe turns the map of your QGIS project into a globe, and back into a flat map, with one click. It is made first of all for location and situation maps (locator maps): show where a country, a region or a place is on the globe."
+      ],
+      "features_title": "Features",
+      "features": [
+        {"title": "Globe in one click", "text": "azimuthal orthographic projection, centred on the current view, a country, a layer, coordinates or an address."},
+        {"title": "Countries, oceans and halo", "text": "Natural Earth countries are bundled with the plugin, so the globe works offline."},
+        {"title": "Graticules", "text": "one layer per interval (2, 5, 10, 20 or 30 degrees), kept in a Graticules folder."},
+        {"title": "Back to the flat map", "text": "keeps the plugin's layers and adapts the halo and the oceans to the flat map."},
+        {"title": "Editable styles", "text": "colours and styles can be changed, then applied to the globe or to the flat map."},
+        {"title": "Optional Sentinel-2", "text": "cloudless imagery as a background (non-commercial licence)."},
+        {"title": "French and English", "text": "interface with a FR / EN toggle, English by default."},
+        {"title": "QGIS 3.44 LTR and 4.x", "text": "works with Qt 5 and Qt 6."}
+      ],
+      "outro": [
+        "Free software, GNU GPL version 2 or later. Created by ANABA MANGA; inspired by the GlobeBuilder plugin by Gispo Ltd."
+      ]
+    },
+    "fr": {
+      "intro": [
+        "Map2Globe transforme la carte de votre projet QGIS en globe, puis en carte à plat, en un clic. Elle est faite d'abord pour les cartes de localisation et de situation : montrer où se trouve un pays, une région ou un lieu sur le globe."
+      ],
+      "features_title": "Fonctionnalités",
+      "features": [
+        {"title": "Globe en un clic", "text": "projection azimutale orthographique, centrée sur la vue actuelle, un pays, une couche, des coordonnées ou une adresse."},
+        {"title": "Pays, océans et halo", "text": "les pays de Natural Earth sont fournis avec l'extension : le globe fonctionne hors ligne."},
+        {"title": "Graticules", "text": "une couche par intervalle (2, 5, 10, 20 ou 30 degrés), rangée dans un dossier Graticules."},
+        {"title": "Retour à la carte à plat", "text": "garde les couches de l'extension et adapte le halo et les océans à la carte plate."},
+        {"title": "Styles modifiables", "text": "couleurs et styles se changent, puis s'appliquent au globe ou à la carte à plat."},
+        {"title": "Sentinel-2 facultatif", "text": "imagerie sans nuages en fond de carte (licence non commerciale)."},
+        {"title": "Français et anglais", "text": "interface avec un bouton FR / EN, anglais par défaut."},
+        {"title": "QGIS 3.44 LTR et 4.x", "text": "fonctionne avec Qt 5 et Qt 6."}
+      ],
+      "outro": [
+        "Logiciel libre, GNU GPL version 2 ou ultérieure. Créée par ANABA MANGA ; inspirée de l'extension GlobeBuilder de Gispo Ltd."
+      ]
+    }
+  },
+  "faq": {
+    "en": [
+      {"q": "Which QGIS versions are supported?", "a": "QGIS 3.44 LTR and later, and QGIS 4.x (Qt 5 and Qt 6)."},
+      {"q": "Does Map2Globe need an Internet connection?", "a": "Not for the globe: the countries are bundled. The Internet is only used by the address search (OpenStreetMap Nominatim) and by the optional Sentinel-2 imagery."},
+      {"q": "Does it work on Mac and Linux?", "a": "It is pure Python with no extra library. It has been used on Windows 11, and its automated tests also run on Linux."},
+      {"q": "Can I go back to the flat map?", "a": "Yes. \"Switch the map to flat\" restores the previous projection and view and keeps the plugin's layers."},
+      {"q": "Can I use the Sentinel-2 imagery commercially?", "a": "No. It is licensed CC BY-NC-SA 4.0 (non-commercial). For commercial use see cloudless.eox.at. The rest of the plugin is free software."},
+      {"q": "Where are the files of the halo, oceans and graticules saved?", "a": "Next to the project, in a Map2Globe_data folder, once the project is saved; otherwise in your QGIS profile."},
+      {"q": "How do I get notified of new versions?", "a": "Tick \"Check for updates published on anbmng.com\" in the Credits section of the panel: QGIS then reports new versions itself."}
+    ],
+    "fr": [
+      {"q": "Quelles versions de QGIS sont compatibles ?", "a": "QGIS 3.44 LTR et suivants, et QGIS 4.x (Qt 5 et Qt 6)."},
+      {"q": "Map2Globe a-t-elle besoin d'une connexion Internet ?", "a": "Pas pour le globe : les pays sont fournis. Internet ne sert qu'à la recherche d'adresse (OpenStreetMap Nominatim) et à l'imagerie Sentinel-2 facultative."},
+      {"q": "Fonctionne-t-elle sur Mac et Linux ?", "a": "C'est du Python pur, sans bibliothèque supplémentaire. Elle a été utilisée sous Windows 11, et ses tests automatiques tournent aussi sous Linux."},
+      {"q": "Puis-je revenir à la carte à plat ?", "a": "Oui. « Passer la carte à plat » rétablit la projection et la vue précédentes et garde les couches de l'extension."},
+      {"q": "Puis-je utiliser l'imagerie Sentinel-2 à des fins commerciales ?", "a": "Non. Elle est sous licence CC BY-NC-SA 4.0 (non commerciale). Pour un usage commercial, voir cloudless.eox.at. Le reste de l'extension est un logiciel libre."},
+      {"q": "Où sont enregistrés les fichiers du halo, des océans et des graticules ?", "a": "À côté du projet, dans un dossier Map2Globe_data, une fois le projet enregistré ; sinon dans votre profil QGIS."},
+      {"q": "Comment être prévenu des nouvelles versions ?", "a": "Cochez « Vérifier les mises à jour publiées sur anbmng.com » dans la section Crédits du panneau : QGIS signale alors lui-même les nouvelles versions."}
+    ]
+  },
+  "dataSafety": {
+    "en": [
+      "No data is collected: there is no account and no telemetry.",
+      "The address you type is sent to OpenStreetMap Nominatim, only when you search.",
+      "Sentinel-2 tiles are requested from EOX only when you turn that option on.",
+      "Optional updates: ticking the box adds the anbmng.com repository to QGIS; the plugin sends no request itself.",
+      "The files the plugin creates stay on your computer (next to the project or in your QGIS profile)."
+    ],
+    "fr": [
+      "Aucune donnée n'est collectée : pas de compte, pas de télémétrie.",
+      "L'adresse saisie est envoyée à OpenStreetMap Nominatim, uniquement quand vous lancez la recherche.",
+      "Les tuiles Sentinel-2 ne sont demandées à EOX que si vous activez cette option.",
+      "Mises à jour facultatives : cocher la case ajoute le dépôt anbmng.com à QGIS ; l'extension n'envoie aucune requête elle-même.",
+      "Les fichiers créés par l'extension restent sur votre ordinateur (à côté du projet ou dans votre profil QGIS)."
+    ]
+  },
+  "releases": {
+    "2.1.8": {
+      "en": "Fixes an error when opening a project with the French interface",
+      "fr": "Corrige une erreur à l'ouverture d'un projet avec l'interface en français"
+    }
+  }
+}

@@ -76,6 +76,8 @@ The script keeps of the bundled `qgis_plugin_tools` library only the modules the
 
 Each build also checks, in the zip, the `metadata.txt` fields that anbmng.com reads to fill the project page when the zip is uploaded: name (title), description (tagline, 50 characters at most), about (description), the changelog entry of the current version (release notes, one brief line per version), icon, author, QGIS versions, tags and links. It prints what the site will read and stops the build if something is missing or too long, so write the changelog line of the new version (brief) before building.
 
+The zip also holds `Map2Globe/anbmng_listing.json` (schema 1), generated at each build from `dev/listing.json` and `metadata.txt`: tagline, description with its features, FAQ, data-safety lines and the brief release note of the current version, in French and English. anbmng.com reads it to fill the project page. Edit `dev/listing.json` when the plugin changes (FAQ, features) and add the release note of each new version there (the build stops without it). `description` in `metadata.txt` must equal the English tagline.
+
 ## Publishing on the QGIS plugin repository
 
 1. Check `Map2Globe/metadata.txt` (version, changelog, author, e-mail, repository URLs).

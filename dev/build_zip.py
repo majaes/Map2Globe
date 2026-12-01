@@ -11,6 +11,7 @@ After building, the zip is extracted to a temporary folder and the plugin's main
 in a fresh interpreter, the way QGIS does it.
 """
 import ast
+import json
 import os
 import re
 import shutil
@@ -98,10 +99,54 @@ def slim_library(names):
     return [p for p in names if p not in library or p in needed]
 
 
+LISTING_SRC = os.path.join(ROOT, "dev", "listing.json")
+RELEASE_NOTE_MAX = 120
+
+
+def build_listing():
+    """The `anbmng_listing.json` embedded in the zip (schema 1, read by anbmng.com when the zip is uploaded): the text of
+    the project page (tagline, description, FAQ, data safety, release note of the current version), from
+    dev/listing.json and metadata.txt. Stops the build if something is missing or too long."""
+    with open(os.path.join(ROOT, PLUGIN_DIR, "metadata.txt"), encoding="utf-8") as f:
+        meta = read_metadata(f.read())
+    with open(LISTING_SRC, encoding="utf-8") as f:
+        src = json.load(f)
+    current = meta["version"]
+    problems = []
+    for lang in ("en", "fr"):
+        if not src["tagline"].get(lang) or len(src["tagline"][lang]) > TAGLINE_MAX:
+            problems.append("tagline.{} is missing or over {} characters".format(lang, TAGLINE_MAX))
+        description = src["description"].get(lang, {})
+        if not description.get("intro") or not description.get("features"):
+            problems.append("description.{} needs an intro and features".format(lang))
+        if not src["faq"].get(lang):
+            problems.append("faq.{} is empty".format(lang))
+        for item in src["faq"].get(lang, []):
+            if not item.get("q") or not item.get("a"):
+                problems.append("faq.{} has an empty question or answer".format(lang))
+        if not src["dataSafety"].get(lang):
+            problems.append("dataSafety.{} is empty".format(lang))
+        note = src["releases"].get(current, {}).get(lang, "")
+        if not note:
+            problems.append("dev/listing.json has no release note for {} ({}): add it before building".format(
+                current, lang))
+        elif len(note) > RELEASE_NOTE_MAX:
+            problems.append("the release note of {} ({}) is over {} characters".format(current, lang, RELEASE_NOTE_MAX))
+    if meta.get("description") != src["tagline"].get("en"):
+        problems.append("metadata.txt description must equal the English tagline of dev/listing.json")
+    if problems:
+        raise SystemExit("dev/listing.json is not ready for anbmng.com:" + chr(10) + "  - " + (chr(10) + "  - ").join(problems))
+    return {"schema": 1, "name": meta["name"], "version": current, "tagline": src["tagline"],
+            "description": src["description"], "faq": src["faq"], "dataSafety": src["dataSafety"],
+            "releaseNotes": src["releases"][current]}
+
+
 def build(path):
     files = tracked_files()
+    listing = build_listing()
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(PLUGIN_DIR + "/logs/", "")  # the plugin writes its log file there
+        archive.writestr(PLUGIN_DIR + "/anbmng_listing.json", json.dumps(listing, ensure_ascii=False, indent=2))
         for name in files:
             archive.write(os.path.join(ROOT, name), name)
     return files
@@ -175,6 +220,11 @@ def changelog_section(changelog, current):
     return "\n".join(section).strip()
 
 
+def archive_text(path, name):
+    with zipfile.ZipFile(path) as archive:
+        return archive.read(name).decode("utf-8")
+
+
 def check_metadata(path):
     """Check, in the zip itself, the metadata anbmng.com fills the project page from, and show what it will read.
 
@@ -199,6 +249,11 @@ def check_metadata(path):
                 CHANGELOG_LINE_MAX, line.strip()[:50]))
     if problems:
         raise SystemExit("metadata.txt is not ready for anbmng.com:\n  - " + "\n  - ".join(problems))
+    listing = json.loads(archive_text(path, PLUGIN_DIR + "/anbmng_listing.json"))
+    assert listing["schema"] == 1 and listing["version"] == current, "anbmng_listing.json does not match metadata.txt"
+    print("listing for anbmng.com: tagline fr/en, {} FAQ entries fr / {} en, {} data-safety lines, release note {} / {}"
+          .format(len(listing["faq"]["fr"]), len(listing["faq"]["en"]), len(listing["dataSafety"]["fr"]),
+                  listing["releaseNotes"]["fr"], listing["releaseNotes"]["en"]))
     print("metadata for anbmng.com: {} {} | tagline: {} | QGIS {}-{} | release notes: {}".format(
         values["name"], current, values["description"], values["qgisminimumversion"],
         values.get("qgismaximumversion", "?"), notes.replace("\n", " / ")))
