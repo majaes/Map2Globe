@@ -74,6 +74,8 @@ forgotten) and then imports the plugin from the extracted zip as QGIS does.
 
 The script keeps of the bundled `qgis_plugin_tools` library only the modules the plugin imports. The result is `releases/Map2Globe-<version>.zip`. The version is the one of `Map2Globe/metadata.txt`.
 
+Each build also checks, in the zip, the `metadata.txt` fields that anbmng.com reads to fill the project page when the zip is uploaded: name (title), description (tagline, 50 characters at most), about (description), the changelog entry of the current version (release notes, one brief line per version), icon, author, QGIS versions, tags and links. It prints what the site will read and stops the build if something is missing or too long, so write the changelog line of the new version (brief) before building.
+
 ## Publishing on the QGIS plugin repository
 
 1. Check `Map2Globe/metadata.txt` (version, changelog, author, e-mail, repository URLs).

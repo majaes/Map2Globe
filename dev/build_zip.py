@@ -130,11 +130,86 @@ def check(path):
         print(result.stdout.strip())
 
 
+# What anbmng.com reads in metadata.txt when the zip is uploaded (www_anbmng_com/inc/apk-manifest.php) and uses to
+# fill the project page: title (name), tagline (description, 50 characters at most), description (about), release
+# notes (the changelog section of the version), icon, and the characteristics (version, minimum QGIS version...).
+REQUIRED_FIELDS = ("name", "version", "description", "about", "author", "email", "qgisminimumversion", "tags",
+                   "homepage", "tracker", "repository", "changelog", "icon")
+TAGLINE_MAX = 50
+CHANGELOG_LINE_MAX = 110  # the release notes stay brief
+
+
+def read_metadata(text):
+    """The [general] values of a metadata.txt, read like the plugin repository does (an indented line continues the
+    value above it)."""
+    values, last, in_general = {}, None, False
+    for raw in text.lstrip("﻿").splitlines():
+        line = raw.strip()
+        if not line or line[0] in "#;":
+            continue
+        if in_general and last is not None and raw[0] in " \t":
+            values[last] += "\n" + line
+            continue
+        if line.startswith("["):
+            in_general, last = line.lower() == "[general]", None
+            continue
+        if in_general and "=" in line:
+            key, value = line.split("=", 1)
+            last = key.strip().lower()
+            values[last] = value.strip()
+    return values
+
+
+def changelog_section(changelog, current):
+    """The part of the changelog for `current`: from its line to the line of the next version."""
+    lines = changelog.split("\n")
+    start = next((i for i, line in enumerate(lines) if re.match(r"^v?" + re.escape(current) + r"(?![\w.])", line.strip())),
+                 None)
+    if start is None:
+        return None
+    section = [lines[start]]
+    for line in lines[start + 1:]:
+        if re.match(r"^v?\d+(\.\d+)+(?![\w.])", line.strip()):
+            break
+        section.append(line)
+    return "\n".join(section).strip()
+
+
+def check_metadata(path):
+    """Check, in the zip itself, the metadata anbmng.com fills the project page from, and show what it will read.
+
+    Stops the build (after the zip is written) if something the site needs is missing or too long.
+    """
+    with zipfile.ZipFile(path) as archive:
+        values = read_metadata(archive.read(PLUGIN_DIR + "/metadata.txt").decode("utf-8"))
+        names = set(archive.namelist())
+    problems = ["missing or empty: " + key for key in REQUIRED_FIELDS if not values.get(key)]
+    current = values.get("version", "")
+    if len(values.get("description", "")) > TAGLINE_MAX:
+        problems.append("description is {} characters: the site uses it as the tagline only up to {}".format(
+            len(values["description"]), TAGLINE_MAX))
+    if values.get("icon") and PLUGIN_DIR + "/" + values["icon"] not in names:
+        problems.append("icon not in the zip: " + values["icon"])
+    notes = changelog_section(values.get("changelog", ""), current) if current else None
+    if notes is None:
+        problems.append("the changelog has no entry for version " + current)
+    for line in values.get("changelog", "").split("\n"):
+        if len(line.strip()) > CHANGELOG_LINE_MAX:
+            problems.append("changelog line over {} characters (keep it brief): {}...".format(
+                CHANGELOG_LINE_MAX, line.strip()[:50]))
+    if problems:
+        raise SystemExit("metadata.txt is not ready for anbmng.com:\n  - " + "\n  - ".join(problems))
+    print("metadata for anbmng.com: {} {} | tagline: {} | QGIS {}-{} | release notes: {}".format(
+        values["name"], current, values["description"], values["qgisminimumversion"],
+        values.get("qgismaximumversion", "?"), notes.replace("\n", " / ")))
+
+
 if __name__ == "__main__":
     target_dir = os.path.join(ROOT, "releases")
     os.makedirs(target_dir, exist_ok=True)
     zip_path = os.path.join(target_dir, "Map2Globe-{}.zip".format(version()))
     built = build(zip_path)
     print("built {} ({} files)".format(os.path.relpath(zip_path, ROOT), len(built)))
+    check_metadata(zip_path)
     if "--no-check" not in sys.argv:
         check(zip_path)
