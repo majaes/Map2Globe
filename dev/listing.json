@@ -81,8 +81,8 @@
   },
   "releases": {
     "2.1.9": {
-      "en": "The description is plain text, without HTML tags",
-      "fr": "La description est en texte simple, sans balises HTML"
+      "en": "Plain-text description; obsolete supportsQt6 flag removed",
+      "fr": "Description en texte simple ; indicateur supportsQt6 obsolète retiré"
     },
     "2.1.8": {
       "en": "Fixes an error when opening a project with the French interface",

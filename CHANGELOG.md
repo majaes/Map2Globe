@@ -5,6 +5,7 @@
 * **Description on plugins.qgis.org**: the long description (`about`) was written with HTML tags, which the plugin
   repository shows as text (`<b>`, `<br>`...). It is now plain text, one line per item, which reads well on
   plugins.qgis.org, in the QGIS plugin manager and on anbmng.com.
+* The obsolete `supportsQt6` flag of `metadata.txt` is removed (the repository now reads `qgisMaximumVersion=4.99`).
 
 ## 2.1.8 - 2026-11-30
 

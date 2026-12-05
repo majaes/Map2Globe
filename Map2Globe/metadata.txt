@@ -5,7 +5,6 @@
 name=Map2Globe
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-supportsQt6=True
 description=Globe view for location and situation maps
 version=2.1.9
 author=ANABA MANGA
@@ -38,7 +37,7 @@ homepage=https://github.com/majaes/Map2Globe
 # Recommended items:
 
 hasProcessingProvider=no
-changelog=2.1.9 - The description is plain text (plugins.qgis.org showed its HTML tags)
+changelog=2.1.9 - Plain-text description; obsolete supportsQt6 flag removed
     2.1.8 - Fixes an error when opening a project with the French interface
     2.1.7 - Fixes the uninstall of the plugin on Windows
     2.1.6 - Map2Globe is directly in the Plugins menu
