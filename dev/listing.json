@@ -80,6 +80,10 @@
     ]
   },
   "releases": {
+    "2.1.9": {
+      "en": "The description is plain text, without HTML tags",
+      "fr": "La description est en texte simple, sans balises HTML"
+    },
     "2.1.8": {
       "en": "Fixes an error when opening a project with the French interface",
       "fr": "Corrige une erreur à l'ouverture d'un projet avec l'interface en français"

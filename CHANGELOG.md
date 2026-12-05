@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.9 - 2026-12-05
+
+* **Description on plugins.qgis.org**: the long description (`about`) was written with HTML tags, which the plugin
+  repository shows as text (`<b>`, `<br>`...). It is now plain text, one line per item, which reads well on
+  plugins.qgis.org, in the QGIS plugin manager and on anbmng.com.
+
 ## 2.1.8 - 2026-11-30
 
 * **Error when opening a project** (*UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 ... unexpected end of

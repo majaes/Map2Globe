@@ -240,6 +240,8 @@ def check_metadata(path):
             len(values["description"]), TAGLINE_MAX))
     if values.get("icon") and PLUGIN_DIR + "/" + values["icon"] not in names:
         problems.append("icon not in the zip: " + values["icon"])
+    if re.search(r"</?[a-zA-Z][^>]*>", values.get("about", "")):
+        problems.append("about contains HTML tags: plugins.qgis.org shows them as text, write plain text")
     notes = changelog_section(values.get("changelog", ""), current) if current else None
     if notes is None:
         problems.append("the changelog has no entry for version " + current)
